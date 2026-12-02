@@ -24,7 +24,7 @@ const EXPECTED_TEST_WALLET = 'FmJvMsNXi8xcXAh7qDwToEhijT9my4bkQKDtMUwZpHRj'
 
 function getAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = process.env['SUPABASE_SERVICE_ROLE_KEY']
   if (!url || !key) throw new Error('Supabase environment variables not set')
   return createSupabaseAdmin(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
 }
