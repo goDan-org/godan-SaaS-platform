@@ -44,6 +44,7 @@ export const PLAN_PRICE_INTERVALS: readonly PlanPriceInterval[] = ['monthly', 'y
 export const PLAN_PRICE_PROVIDERS = [
   'stripe',
   'paypal',
+  'paystack',
   'binance',
   'binance_personal',
   'manual',
@@ -79,11 +80,9 @@ export type PlanPriceProvider = (typeof PLAN_PRICE_PROVIDERS)[number]
  * caught up with yet.
  */
 export const PLATFORM_BILLING_UI_PROVIDERS: readonly PlanPriceProvider[] = [
-  'stripe',
-  'lemonsqueezy',
+  // GODAN school subscriptions remain on PayPal until Paystack's recurring
+  // subscription lifecycle and renewal webhook integration are completed.
   'paypal',
-  'binance',
-  'solana',
 ]
 
 /** Values of the `currency_type` Postgres enum, which `currency` is typed as. */
