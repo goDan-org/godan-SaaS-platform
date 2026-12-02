@@ -368,6 +368,7 @@ export async function resetSetting(key: string): Promise<SettingsResponse> {
       // Off until the school turns it on: a fresh school opened Settings →
       // Payment to a red "Action required" on a rail it never chose (#727).
       stripe_enabled: { enabled: false },
+      paystack_enabled: { enabled: true },
       paypal_enabled: { enabled: false },
       lemonsqueezy_enabled: { enabled: false },
       solana_enabled: { enabled: false },
