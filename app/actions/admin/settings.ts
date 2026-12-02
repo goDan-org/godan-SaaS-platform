@@ -799,118 +799,43 @@ export async function getEnabledPaymentProviders(): Promise<{ success: boolean; 
   try {
     const role = await getUserRole()
     if (role !== 'admin') {
-      return { success: false, data: ['manual'], error: 'Unauthorized' }
+      return { success: false, data: [], error: 'Unauthorized' }
     }
 
     const tenantId = await getCurrentTenantId()
     const supabase = createAdminClient()
-
     const { data, error } = await supabase
       .from('tenant_settings')
       .select('setting_key, setting_value')
       .eq('tenant_id', tenantId)
-      .in('setting_key', ['stripe_enabled', 'paypal_enabled', 'lemonsqueezy_enabled', 'solana_enabled', 'binance_enabled', 'binance_personal_enabled'])
+      .in('setting_key', ['paystack_enabled', 'paypal_enabled'])
 
     if (error) throw error
 
-    const flags = (data || []).reduce(
-      (acc: Record<string, boolean>, s: { setting_key: string; setting_value: { enabled?: boolean } | null }) => {
-        acc[s.setting_key] = s.setting_value?.enabled === true
-        return acc
-      },
-      {} as Record<string, boolean>
+    const flags = new Map(
+      (data ?? []).map((row: { setting_key: string; setting_value: { enabled?: boolean } | null }) => [
+        row.setting_key,
+        row.setting_value?.enabled === true,
+      ]),
     )
 
-    // No row yet → fall back to the defaults (everything off).
-    const isOn = (key: string, fallback: boolean) =>
-      key in flags ? flags[key] : fallback
+    const providers: string[] = []
+    // Paystack is the preferred default rail for new schools when the platform
+    // secret is configured. A tenant can explicitly switch it off.
+    const paystackEnabled = flags.has('paystack_enabled')
+      ? flags.get('paystack_enabled') === true
+      : Boolean(process.env.PAYSTACK_SECRET_KEY)
+    if (paystackEnabled && process.env.PAYSTACK_SECRET_KEY) providers.push('paystack')
 
-    const solanaOn = isOn('solana_enabled', false)
-    const binancePersonalOn = isOn('binance_personal_enabled', false)
-
-    // Stripe: a flag alone used to offer a rail that fails at payment time — an
-    // admin could flip `stripe_enabled` without ever finishing Connect
-    // onboarding, and the card form would appear at checkout only for Stripe to
-    // reject the PaymentIntent (`charges_enabled: false`). This reads the same
-    // persisted columns `isReadyToAcceptPayments()` reads for checkout/publish
-    // (`evaluateConnectedAccountReadiness`) rather than calling Stripe's API on
-    // this hot path — `syncConnectAccountStatus()` and the `account.updated`
-    // webhook keep those columns fresh.
-    //
-    // A tenant with NO `stripe_enabled` row is treated as "on" only when its
-    // Connect account is already ready (#727): a school that finished
-    // onboarding before the row existed keeps selling by card, while a brand-new
-    // school no longer starts with a rail it never chose. An explicit row —
-    // either value — always wins.
-    let stripeReady = false
-    if (isOn('stripe_enabled', true)) {
-      const { data: tenant } = await supabase
-        .from('tenants')
-        .select('stripe_account_id, stripe_charges_enabled')
-        .eq('id', tenantId)
-        .single()
-      stripeReady = evaluateConnectedAccountReadiness(tenant).ready
-    }
-    const stripeOn = isOn('stripe_enabled', stripeReady)
-
-    // Solana and binance_personal both gate on a `tenant_payment_wallets` row —
-    // fetch both providers in ONE query instead of one round trip per provider.
-    const walletProviders = [solanaOn && 'solana', binancePersonalOn && 'binance_personal'].filter(
-      (p): p is 'solana' | 'binance_personal' => Boolean(p)
-    )
-    const walletsByProvider = new Map<string, { wallet_address: string | null; credentials: unknown }>()
-    if (walletProviders.length > 0) {
-      const { data: wallets } = await supabase
-        .from('tenant_payment_wallets')
-        .select('provider, wallet_address, credentials')
-        .eq('tenant_id', tenantId)
-        .in('provider', walletProviders)
-      for (const wallet of wallets || []) {
-        walletsByProvider.set(wallet.provider, wallet)
-      }
-    }
-
-    const providers: string[] = ['manual']
-    if (stripeOn && stripeReady) providers.push('stripe')
-    if (isOn('paypal_enabled', false)) providers.push('paypal')
-    if (isOn('lemonsqueezy_enabled', false)) providers.push('lemonsqueezy')
-
-    // Solana: a flag alone used to offer a rail with no receiving wallet — the
-    // one-time and subscription checkout routes have nowhere to point a
-    // payment without a `tenant_payment_wallets` row.
-    if (solanaOn) {
-      const wallet = walletsByProvider.get('solana')
-      if (wallet?.wallet_address) {
-        providers.push('solana', 'solana_subs')
-      }
-    }
-
-    if (isOn('binance_enabled', false)) providers.push('binance')
-
-    // binance_personal is only usable once the school has actually configured
-    // its Pay ID + API credentials — no dead providers in the checkout forms.
-    if (binancePersonalOn) {
-      const wallet = walletsByProvider.get('binance_personal')
-      // Both halves of the pair, not just the key: confirming a transfer signs
-      // the SAPI query with the SECRET (`signSapiQuery`), so a row holding only
-      // an api_key offered a rail that could take a payment and then never
-      // confirm it. `getBinancePersonalStatus()` — which drives the settings
-      // screen's readiness pill — has always required both; this is the same
-      // check, so the screen and checkout can no longer disagree.
-      const credentials = (wallet?.credentials || {}) as {
-        api_key?: string
-        api_secret?: string
-      }
-      if (wallet?.wallet_address && credentials.api_key && credentials.api_secret) {
-        providers.push('binance_personal')
-      }
+    // PayPal remains available for international checkout and recurring plans.
+    if (flags.get('paypal_enabled') === true && process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET) {
+      providers.push('paypal')
     }
 
     return { success: true, data: providers }
   } catch (error) {
     console.error('Error resolving enabled payment providers:', error)
-    // Never block the form entirely — offline always works.
-    return { success: false, data: ['manual'], error: 'Failed to resolve enabled providers' }
+    return { success: false, data: [], error: 'Failed to resolve enabled providers' }
   }
 }
 
