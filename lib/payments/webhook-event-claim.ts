@@ -18,6 +18,7 @@ export const WEBHOOK_CLAIM_LEASE_SECONDS = 5 * 60
 export const UNIFIED_STUDENT_WEBHOOK_PROVIDERS: PaymentProvider[] = [
   'stripe',
   'paypal',
+  'paystack',
   'lemonsqueezy',
   'binance',
 ]

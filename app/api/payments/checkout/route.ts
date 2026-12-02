@@ -60,7 +60,7 @@ import {
 } from '@/lib/billing/sales-block-error'
 
 // Providers whose checkout this route owns. Stripe + manual have their own paths.
-const HANDLED: PaymentProvider[] = ['lemonsqueezy', 'solana', 'solana_subs', 'paypal', 'binance', 'binance_personal']
+const HANDLED: PaymentProvider[] = ['paystack', 'lemonsqueezy', 'solana', 'solana_subs', 'paypal', 'binance', 'binance_personal']
 
 function getSolanaNetworkLabel(): 'devnet' | 'testnet' | 'mainnet' | 'solana' {
   const configured = process.env.SOLANA_NETWORK?.toLowerCase() ?? ''
@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
       amountMajor = Number(plan.price)
       currency = plan.currency || 'usd'
       itemName = plan.plan_name
-      providerSlug = plan.payment_provider || 'stripe'
+      providerSlug = plan.payment_provider || 'paystack'
       providerPriceId = plan.provider_price_id || ''
     } else {
       const { data: product, error } = await supabase
@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
       amountMajor = charge.amount
       currency = product.currency || 'usd'
       itemName = product.name
-      providerSlug = product.payment_provider || 'stripe'
+      providerSlug = product.payment_provider || 'paystack'
       providerPriceId = product.provider_price_id || ''
       feeBearer = charge.feeBearer
       schoolPercentageSnapshot = charge.schoolPercentage
@@ -684,6 +684,7 @@ export async function POST(req: NextRequest) {
           transactionId: reference,
           userId: user.id,
           tenantId,
+          email: user.email ?? '',
           itemName,
           ...(planId ? { planId: planId.toString() } : {}),
           ...(productId ? { productId: productId.toString() } : {}),
