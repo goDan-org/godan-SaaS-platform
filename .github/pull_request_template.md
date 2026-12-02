@@ -28,3 +28,6 @@ Closes #
 - [ ] Loading and error states handled
 - [ ] New UI strings added to both `messages/en.json` and `messages/es.json`
 - [ ] Migration (if any) applies cleanly on `npm run db:reset`, has RLS policies, and `lib/database.types.ts` was regenerated
+
+- [ ] No secrets, private keys, or production data were added
+- [ ] Security-sensitive changes include tests or a clear review note
