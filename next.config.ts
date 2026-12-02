@@ -23,6 +23,9 @@ function supabaseImagePatterns(): NonNullable<NonNullable<NextConfig['images']>[
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Markdown is loaded from docs/ at render time. Include it in standalone
+  // output so the documentation routes also work in container deployments.
+  outputFileTracingIncludes: { '/*': ['./docs/**/*.md'] },
   // Version-skew protection (#679). Rolling deploys leave browsers holding the
   // previous build's JS; without an id they keep talking to the new server and
   // a Server Action id that no longer exists 500s (LMS-FRONT-82). With one, the
