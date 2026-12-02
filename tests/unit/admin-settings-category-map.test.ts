@@ -47,6 +47,7 @@ describe('getAllSettingsByCategory', () => {
 
   it('keeps every other payment toggle categorized alongside it', async () => {
     state.rows = [
+      { setting_key: 'paystack_enabled', setting_value: { enabled: true } },
       { setting_key: 'stripe_enabled', setting_value: { enabled: true } },
       { setting_key: 'paypal_enabled', setting_value: { enabled: false } },
       { setting_key: 'lemonsqueezy_enabled', setting_value: { enabled: false } },
