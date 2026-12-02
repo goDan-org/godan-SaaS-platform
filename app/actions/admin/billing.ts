@@ -201,7 +201,7 @@ export async function requestManualPlanUpgrade(
   interval: 'monthly' | 'yearly' = 'monthly',
   bankReference?: string,
   notes?: string,
-  paymentProvider: string = 'manual',
+  paymentProvider: string = 'paystack',
 ) {
   const { userId, tenantId } = await verifyAdminAccess()
   const adminClient = await createAdminClient()
