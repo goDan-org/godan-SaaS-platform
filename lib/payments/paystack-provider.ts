@@ -243,6 +243,18 @@ export class PaystackPaymentProvider implements IPaymentProvider {
     if (!data) return null
     const reference = data.metadata?.godan_reference || data.reference
     if (event.event === 'charge.success') {
+      if (!data.reference || typeof data.amount !== 'number' || !data.currency) {
+        throw new Error('Paystack charge.success is missing its reference, amount or currency.')
+      }
+      // Never fulfill from a webhook alone: verify the transaction directly
+      // with Paystack and reject mismatched amounts/currencies before dispatch.
+      const verified = await this.verifyTransaction(data.reference)
+      if (
+        verified.amount !== data.amount ||
+        verified.currency.toUpperCase() !== data.currency.toUpperCase()
+      ) {
+        throw new Error('Paystack transaction verification did not match the webhook amount and currency.')
+      }
       return {
         type: 'payment.succeeded',
         providerEventId: String(data.id ?? data.reference ?? ''),
