@@ -161,6 +161,9 @@
   },
   "overrides": {
     "linkify-it": "5.0.2",
-    "bigint-buffer": "file:vendor/bigint-buffer"
+    "bigint-buffer": "file:vendor/bigint-buffer",
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.5"
+    }
   }
 }
