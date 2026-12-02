@@ -153,7 +153,7 @@ export class PaystackPaymentProvider implements IPaymentProvider {
     }
     const currency = currencyCode(params.currency)
     const baseUrl = (params.baseUrl || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '')
-    const callbackUrl = params.successUrl || `${baseUrl}/api/payments/paystack/callback`
+    const callbackUrl = params.successUrl || `${baseUrl}/checkout/success`
     const data = await this.request<{ authorization_url: string; access_code: string; reference: string }>('/transaction/initialize', {
       method: 'POST',
       body: JSON.stringify({
@@ -189,7 +189,7 @@ export class PaystackPaymentProvider implements IPaymentProvider {
   }
 
   async verifyWebhook(rawBody: string, headers: Record<string, string>): Promise<boolean> {
-    const signature = Object.entries(headers).find(([key]) => key.toLowerCase() === 'x-paystack-signature')?.[1]
+    const signature = Object.entries(headers).find(([key]) => ['x-paystack-signature', 'paystack-signature'].includes(key.toLowerCase()))?.[1]
     if (!signature) return false
     const expected = createHmac('sha512', this.secretKey).update(rawBody).digest('hex')
     return safeEqualHex(signature, expected)
