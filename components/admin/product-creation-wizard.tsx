@@ -139,11 +139,6 @@ function formatPrice(input: ProductCreationWizardInput, freeLabel: string) {
   return `${currency} ${amount.toFixed(2)}`
 }
 
-const providerFormLabelKeys: Record<ProductCreationPaymentProvider, string> = {
-  paystack: 'methodPaystack',
-  paypal: 'methodPaypal',
-}
-
 /**
  * Every validation issue in lib/admin/product-creation/validation.ts carries a
  * raw English `message`; this maps its `field` to a translated string instead
