@@ -3,9 +3,9 @@
  * Defines interfaces for multiple payment providers (Stripe, PayPal, Binance, etc.)
  */
 
-export type PaymentProvider = 'stripe' | 'paypal' | 'binance' | 'binance_personal' | 'manual' | 'lemonsqueezy' | 'solana' | 'solana_subs'
+export type PaymentProvider = 'stripe' | 'paypal' | 'paystack' | 'binance' | 'binance_personal' | 'manual' | 'lemonsqueezy' | 'solana' | 'solana_subs'
 
-export type Currency = 'usd' | 'eur' | 'btc' | 'eth' | 'usdt'
+export type Currency = 'usd' | 'eur' | 'kes' | 'ngn' | 'ghs' | 'zar' | 'btc' | 'eth' | 'usdt'
 
 export type PaymentType = 'one_time' | 'subscription'
 
@@ -320,6 +320,24 @@ export const PROVIDER_CAPABILITIES: Record<PaymentProvider, ProviderCapabilities
     bearsPlatformFee: true, // application_fee_amount on the Connect charge
     settlesToPlatformAccount: false, // school's own Connect account
     requiresConnectedAccount: true, // Connect Express — per-tenant account with progressive KYC the school can abandon
+  },
+  paystack: {
+    supportsNativeSubscriptions: false, // recurring lifecycle is intentionally not advertised until authorization persistence is implemented
+    emitsRenewalWebhooks: false,
+    supportsHostedCheckout: true,
+    supportsPlatformBillingCheckout: true,
+    supportsPlatformFeePayNow: true,
+    supportsRefunds: true,
+    isMerchantOfRecord: false,
+    selfManagedPeriod: true,
+    createsCatalog: false,
+    supportsPlanChange: false,
+    supportsCustomerPortal: false,
+    supportsProrationPreview: false,
+    supportsScheduledCancellation: false,
+    bearsPlatformFee: true,
+    settlesToPlatformAccount: true, // current v1 uses the GODAN merchant account; tenant subaccounts are a later step
+    requiresConnectedAccount: false,
   },
   paypal: {
     supportsNativeSubscriptions: true,
