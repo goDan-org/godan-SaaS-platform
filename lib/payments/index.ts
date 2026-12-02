@@ -5,7 +5,8 @@
 
 import { IPaymentProvider, PaymentProvider } from './types'
 import { StripePaymentProvider } from './stripe-provider'
-import { PayPalPaymentProvider } from './paypal-provider'\nimport { PaystackPaymentProvider } from './paystack-provider'
+import { PayPalPaymentProvider } from './paypal-provider'
+import { PaystackPaymentProvider } from './paystack-provider'
 import { BinancePayProvider } from './binance-provider'
 import { BinancePersonalProvider } from './binance-personal-provider'
 import { ManualPaymentProvider } from './manual-provider'
@@ -136,7 +137,8 @@ export function getDefaultPaymentProvider(): IPaymentProvider {
 // Export types and providers
 export * from './types'
 export { StripePaymentProvider } from './stripe-provider'
-export { PayPalPaymentProvider } from './paypal-provider'\nexport { PaystackPaymentProvider } from './paystack-provider'
+export { PayPalPaymentProvider } from './paypal-provider'
+export { PaystackPaymentProvider } from './paystack-provider'
 export { BinancePayProvider } from './binance-provider'
 export { BinancePersonalProvider } from './binance-personal-provider'
 export { ManualPaymentProvider } from './manual-provider'
