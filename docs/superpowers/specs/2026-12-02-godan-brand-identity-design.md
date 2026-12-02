@@ -2,16 +2,16 @@
 
 ## Status
 
-Design sections were approved on 2026-12-02. The requested Eastern Africa scope
-revision is incorporated and awaits confirmation. This spec covers only the
-first workstream: platform identity and production-domain references. Full
+The expanded repo-wide scope was approved in conversation on 2026-12-02; this
+written spec is pending review. It covers the goDan identity pass across
+active, product-owned runtime, documentation, and repository metadata. Full
 localization and Eastern Africa-focused SEO will have separate specs.
 
 ## Goal
 
-Rebrand the existing LMS as **goDan** while preserving its routes, features,
-templates, tenant behavior, and user-authored content. The production platform
-domain is `https://godan.co.ke`.
+Rebrand the existing LMS and its active project materials as **goDan** while
+preserving routes, features, templates, tenant behavior, and user-authored
+content. The production platform domain is `https://godan.co.ke`.
 
 The exact brand spelling is `goDan` (lowercase `g`, uppercase `D`). The
 user will supply the approved logo before asset implementation.
@@ -28,6 +28,11 @@ user will supply the approved logo before asset implementation.
   `tenant_settings` (`site_name`, `logo_url`, and `favicon_url`).
 - Some runtime messages and generated materials still contain hard-coded
   fallback product names and need a targeted audit.
+- `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue/workflow links,
+  and the root npm package metadata still identify the upstream project or
+  instance.
+- The root `LICENSE` is MIT and credits Guillermo Marin. Other bundled license
+  files include third-party notices and are not project branding.
 
 ## Design Decisions
 
@@ -45,10 +50,16 @@ user will supply the approved logo before asset implementation.
    subdomain resolution. Use `godan.co.ke` as the configured production base
    URL for platform-owned absolute links; do not add a new `www` redirect or
    change tenant-host behavior in this workstream.
-6. **SEO boundary:** Update brand-dependent titles, descriptions, icons, and
+6. **License integrity:** Keep the MIT license terms and Guillermo Marin's
+   existing copyright notice. Add a separate `goDan` copyright notice for
+   goDan-owned contributions; do not imply that original or third-party code
+   has transferred ownership.
+7. **Preserve provenance:** Update active project materials, but leave dated
+   archive reports and bundled third-party license/copyright notices intact.
+8. **SEO boundary:** Update brand-dependent titles, descriptions, icons, and
    share metadata here. Keyword strategy, localized landing-page content,
    sitemap/robots work, and broader technical SEO belong to the separate
-   Kenya SEO workstream.
+   Eastern Africa SEO workstream.
 
 ## Scope
 
@@ -62,6 +73,20 @@ user will supply the approved logo before asset implementation.
   navigation, public pages, metadata, email and notification content, wallet
   labels, invoices, certificates, and other generated materials. Use the
   central platform name where a runtime value is appropriate.
+- Rebrand active project documentation, including the root README and
+  contributor/security guidance. Correct clone, issue, discussion, advisory,
+  workflow, live-site, and default-branch references to the current repository
+  and domain.
+- Update repository-owned package metadata that is internal to this app.
+  Preserve externally consumed MCP package/tool identifiers to avoid breaking
+  integrations.
+- Publish the supplied contact details in the README and platform-owned public
+  footer as direct links: `support@godan.co.ke`,
+  `enquire@godan.co.ke`, and WhatsApp `+254718789974`.
+- Update the private vulnerability-reporting contact to
+  `support@godan.co.ke` and point the advisory URL at the current repository.
+- Retain the MIT license terms and the existing Guillermo Marin notice; add a
+  separate copyright line for goDan-owned contributions.
 - Ensure platform metadata and generated absolute URLs use the configured
   production base URL. On the main platform host, production canonical/share
   URLs should resolve to `https://godan.co.ke`; tenant pages must continue to
@@ -80,6 +105,8 @@ user will supply the approved logo before asset implementation.
   the required production base URL.
 - Changes to tenant names, logos, themes, school-authored content, or template
   structure.
+- Rewriting historical documents in `docs/archive/` or changing bundled
+  third-party license and copyright notices.
 - Inventing new product claims, taglines, or payment promises.
 
 ## Implementation Approach
@@ -88,14 +115,23 @@ user will supply the approved logo before asset implementation.
    spelling `goDan`.
 2. Replace the platform-owned mark and icon assets after receiving the approved
    logo files. Preserve existing layout and accessible text alternatives.
-3. Search runtime code and translation catalogs for stale platform-name
-   fallbacks. Update only platform-owned references; leave historical
-   documentation and tenant-authored content unchanged unless separately
-   requested.
-4. Trace platform-generated canonical, Open Graph, Twitter, and absolute links
-   through the existing SEO and URL helpers. Configure the production base URL
-   as `https://godan.co.ke` without hard-coding it into individual routes.
-5. Verify tenant overrides still win and that tenant pages retain their current
+3. Search runtime code, translation catalogs, and active project documentation
+   for stale platform identity and upstream repository references. Update
+   product-owned references only; preserve archived history, tenant-authored
+   content, and third-party material.
+4. Update repository-owned README, contributing/security links, GitHub workflow
+   examples, default-branch guidance, and root package metadata. Keep MCP
+   API/package identifiers stable where external consumers may depend on them.
+5. Add the provided support, enquiry, and WhatsApp contacts to the README and
+   platform public footer; use localized labels in the existing English and
+   Spanish catalogs.
+6. Preserve the MIT terms and Guillermo Marin notice, and add a separate
+   `Copyright (c) 2026 goDan` line for goDan-owned contributions only. Do not
+   edit license files belonging to bundled third parties.
+7. Trace platform-generated canonical, Open Graph, Twitter, and absolute links
+   through existing SEO and URL helpers. Configure the production base URL as
+   `https://godan.co.ke` without hard-coding it into individual routes.
+8. Verify tenant overrides still win and tenant pages retain their current
    hostname behavior.
 
 No schema migration or new dependency is expected.
@@ -105,6 +141,9 @@ No schema migration or new dependency is expected.
 - Required before asset implementation: approved primary logo and, if
   available, a square mark/icon and brand usage guidance. Do not fabricate a
   logo or infer a new global palette from incomplete assets.
+- Contact details approved for public use: `support@godan.co.ke`,
+  `enquire@godan.co.ke`, and WhatsApp `+254718789974`. Use
+  `https://wa.me/254718789974` for the WhatsApp link.
 - Production deployment must expose the correct public app URL and build-time
   app-name value to the existing build/deployment pipeline. DNS and TLS must
   already route `godan.co.ke` to the application; this spec does not alter that
@@ -117,7 +156,12 @@ No schema migration or new dependency is expected.
 - Tenant metadata and tenant logo/favicon overrides continue to take
   precedence over platform defaults.
 - No stale platform placeholder name remains in the targeted runtime surfaces
-  or English/Spanish catalogs.
+  or English/Spanish catalogs; active product docs and GitHub links point to
+  goDan/current repository values.
+- README contact links and the platform footer use the supplied support,
+  enquiry, and WhatsApp details.
+- The MIT text and Guillermo Marin notice remain intact; goDan is credited only
+  for its contributions. Bundled third-party license notices are unchanged.
 - Existing tenant-host and locale routing behavior is unchanged.
 - Review logo, favicon, and icon rendering at supported sizes and in light and
   dark themes.
