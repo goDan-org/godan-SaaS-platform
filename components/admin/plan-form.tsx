@@ -218,7 +218,7 @@ export function PlanForm({ mode, initialData, courses, enabledProviders = [] }: 
           </Label>
           <Select
             value={formData.currency}
-            onValueChange={(value) => setFormData({ ...formData, currency: value as 'usd' | 'eur' })}
+            onValueChange={(value) => setFormData({ ...formData, currency: value as 'usd' | 'eur' | 'kes' | 'ngn' | 'ghs' | 'zar' })}
             disabled={loading}
           >
             <SelectTrigger>
@@ -227,6 +227,7 @@ export function PlanForm({ mode, initialData, courses, enabledProviders = [] }: 
             <SelectContent>
               <SelectItem value="usd">{t('currencyUsd')}</SelectItem>
               <SelectItem value="eur">{t('currencyEur')}</SelectItem>
+              <SelectItem value="kes">KES</SelectItem>
             </SelectContent>
           </Select>
         </div>
