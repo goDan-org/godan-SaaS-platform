@@ -325,8 +325,8 @@ export const PROVIDER_CAPABILITIES: Record<PaymentProvider, ProviderCapabilities
     supportsNativeSubscriptions: false, // recurring lifecycle is intentionally not advertised until authorization persistence is implemented
     emitsRenewalWebhooks: false,
     supportsHostedCheckout: true,
-    supportsPlatformBillingCheckout: true,
-    supportsPlatformFeePayNow: true,
+    supportsPlatformBillingCheckout: false,
+    supportsPlatformFeePayNow: false,
     supportsRefunds: true,
     isMerchantOfRecord: false,
     selfManagedPeriod: true,
