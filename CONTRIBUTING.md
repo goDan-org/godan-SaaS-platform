@@ -25,9 +25,9 @@ Seeded logins (all `password123`, local dev only) are listed in the [README](REA
 
 ## Workflow
 
-1. Branch from `master`: `<type>/<slug>-<issueNumber>` — e.g. `fix/payout-rounding-516`
+1. Branch from `main`: `<type>/<slug>-<issueNumber>` — e.g. `fix/payout-rounding-516`
 2. Commit with [Conventional Commits](https://www.conventionalcommits.org/): `fix(payments): ...`, `feat(admin): ...`, `docs: ...`
-3. Open a PR against `master`, filling in the template (what changed, why, how to QA)
+3. Open a PR against `main`, filling in the template (what changed, why, how to QA)
 4. CI runs typecheck + unit tests on every PR; lint is surfaced but non-blocking (there is a large pre-existing baseline — just keep the files *you* touch clean)
 
 Before pushing:
