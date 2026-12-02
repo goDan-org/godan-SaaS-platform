@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { docsLink } from "@/lib/docs/content";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -32,7 +33,7 @@ export default async function DocsIndexPage({
         ))}
       </div>
       <div className="prose prose-slate mt-12 max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-a:text-blue-700 prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:bg-slate-50 prose-pre:rounded-xl prose-pre:border prose-pre:border-slate-800 prose-pre:bg-slate-950 prose-code:before:content-none prose-code:after:content-none">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{index}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children, ...props }) => <a href={href ? docsLink(href, locale) : undefined} {...props}>{children}</a> }}>{index}</ReactMarkdown>
       </div>
     </article>
   );
