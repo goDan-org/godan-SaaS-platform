@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 **Please do not open a public issue.** Report privately via
-[GitHub Security Advisories](https://github.com/guillermoscript/lms-front/security/advisories/new),
+[GitHub Security Advisories](https://github.com/godanke/lms-front/security/advisories/new),
 or email **arepayquezo@gmail.com** with `[security]` in the subject.
 
 Include: what you found, how to reproduce it, and the impact you think it has. A proof of concept
