@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import {
@@ -76,9 +75,8 @@ interface ProductCreationWizardProps {
   categories?: CategoryOption[]
   courses: CourseOption[]
   initialInput?: ProductCreationWizardInput
-  /** Provider slugs the tenant has enabled in Settings → Payments. Manual is always available. */
+  /** Provider slugs the tenant has enabled in Settings → Payments. */
   enabledProviders?: string[]
-  stripeConnected?: boolean
   className?: string
 }
 
@@ -142,11 +140,8 @@ function formatPrice(input: ProductCreationWizardInput, freeLabel: string) {
 }
 
 const providerFormLabelKeys: Record<ProductCreationPaymentProvider, string> = {
-  manual: 'methodManual',
-  stripe: 'methodStripe',
+  paystack: 'methodPaystack',
   paypal: 'methodPaypal',
-  binance: 'methodBinance',
-  binance_personal: 'methodBinancePersonal',
 }
 
 /**
@@ -189,7 +184,6 @@ export function ProductCreationWizard({
   courses,
   initialInput,
   enabledProviders = [],
-  stripeConnected = false,
   className,
 }: ProductCreationWizardProps) {
   const router = useRouter()
@@ -220,8 +214,8 @@ export function ProductCreationWizard({
   // mode even if its provider has since been disabled, so the admin can see
   // (and change) it.
   const availableProviders = useMemo(() => {
-    const providers: ProductCreationPaymentProvider[] = ['manual']
-    for (const candidate of ['stripe', 'paypal', 'binance', 'binance_personal'] as const) {
+    const providers: ProductCreationPaymentProvider[] = []
+    for (const candidate of ['paystack', 'paypal'] as const) {
       if (
         enabledProviders.includes(candidate) ||
         input.pricing.paymentProvider === candidate
@@ -328,7 +322,7 @@ export function ProductCreationWizard({
               mode: 'paid',
               price: current.pricing.price || 0,
               currency: current.pricing.currency || 'usd',
-              paymentProvider: current.pricing.paymentProvider || 'manual',
+              paymentProvider: current.pricing.paymentProvider || 'paystack',
             },
       postRegistrationSteps: mode === 'free' ? [] : current.postRegistrationSteps,
     }))
@@ -686,7 +680,7 @@ export function ProductCreationWizard({
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="usd">{tProductForm('currencyUsd')}</SelectItem>
-                        <SelectItem value="eur">{tProductForm('currencyEur')}</SelectItem>
+                        <SelectItem value="eur">{tProductForm('currencyEur')}</SelectItem>\n                        <SelectItem value="kes">KES</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -698,7 +692,7 @@ export function ProductCreationWizard({
                     {tProductForm('method')}
                   </FieldLabel>
                   <Select
-                    value={input.pricing.paymentProvider || 'manual'}
+                    value={input.pricing.paymentProvider || 'paystack'}
                     disabled={isSaving}
                     onValueChange={(value) =>
                       updatePaidPricing({
@@ -715,20 +709,11 @@ export function ProductCreationWizard({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        {availableProviders.includes('manual') && (
-                          <SelectItem value="manual">{tProductForm('methodManual')}</SelectItem>
-                        )}
-                        {availableProviders.includes('stripe') && (
-                          <SelectItem value="stripe">{tProductForm('methodStripe')}</SelectItem>
+                        {availableProviders.includes('paystack') && (
+                          <SelectItem value="paystack">Paystack</SelectItem>
                         )}
                         {availableProviders.includes('paypal') && (
                           <SelectItem value="paypal">{tProductForm('methodPaypal')}</SelectItem>
-                        )}
-                        {availableProviders.includes('binance') && (
-                          <SelectItem value="binance">{tProductForm('methodBinance')}</SelectItem>
-                        )}
-                        {availableProviders.includes('binance_personal') && (
-                          <SelectItem value="binance_personal">{tProductForm('methodBinancePersonal')}</SelectItem>
                         )}
                       </SelectGroup>
                     </SelectContent>
@@ -736,21 +721,6 @@ export function ProductCreationWizard({
                   <FieldError>{fieldError('pricing.paymentProvider', 2)}</FieldError>
                 </Field>
 
-                {/* Non-blocking Connect nudge: manual selling always works, but cards need Stripe (#438) */}
-                {!stripeConnected && (
-                  <Alert>
-                    <IconInfoCircle />
-                    <AlertDescription>
-                      {tProductForm('connectNudge')}{' '}
-                      <Link
-                        href="/dashboard/admin/settings?tab=payment"
-                        className="font-medium underline underline-offset-2"
-                      >
-                        {tProductForm('connectNudgeLink')}
-                      </Link>
-                    </AlertDescription>
-                  </Alert>
-                )}
               </div>
             )}
           </FieldSet>
