@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Question or idea
-    url: https://github.com/guillermoscript/lms-front/discussions
-    about: Setup help, architecture questions, and open-ended ideas go in Discussions.
+  - name: Project questions and ideas
+    url: https://github.com/godanke/godan-SaaS-platform/issues
+    about: Use the repository issue tracker for project questions and ideas.
   - name: Report a vulnerability
-    url: https://github.com/guillermoscript/lms-front/security/advisories/new
+    url: https://github.com/godanke/godan-SaaS-platform/security/advisories/new
     about: Please report security issues privately, not as a public issue.
