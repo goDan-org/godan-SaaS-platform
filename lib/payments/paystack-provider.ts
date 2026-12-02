@@ -140,7 +140,10 @@ export class PaystackPaymentProvider implements IPaymentProvider {
   async archivePrice(_priceId: string): Promise<void> {}
   
   async createCheckoutSession(params: CreateCheckoutParams): Promise<CheckoutSession> {
-    // Plan purchases use a one-time charge and GODAN-managed access period in this first phase.\n    // PayPal remains the rail for automatic recurring subscriptions until Paystack\n    // authorization-code persistence and renewal lifecycle handling are complete.\n    const email = params.metadata?.email
+    // Plan purchases use a one-time charge and GODAN-managed access period in this first phase.
+    // PayPal remains the rail for automatic recurring subscriptions until Paystack
+    // authorization-code persistence and renewal lifecycle handling are complete.
+    const email = params.metadata?.email
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new Error('A valid customer email is required to initialize a Paystack checkout.')
     }
