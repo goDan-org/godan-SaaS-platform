@@ -5,7 +5,7 @@
 
 import { IPaymentProvider, PaymentProvider } from './types'
 import { StripePaymentProvider } from './stripe-provider'
-import { PayPalPaymentProvider } from './paypal-provider'
+import { PayPalPaymentProvider } from './paypal-provider'\nimport { PaystackPaymentProvider } from './paystack-provider'
 import { BinancePayProvider } from './binance-provider'
 import { BinancePersonalProvider } from './binance-personal-provider'
 import { ManualPaymentProvider } from './manual-provider'
@@ -31,7 +31,7 @@ export interface GetProviderOptions {
  * Get payment provider instance based on provider type
  */
 export function getPaymentProvider(
-  provider: PaymentProvider = 'stripe',
+  provider: PaymentProvider = 'paystack',
   options: GetProviderOptions = {}
 ): IPaymentProvider {
   switch (provider) {
@@ -41,6 +41,14 @@ export function getPaymentProvider(
         throw new Error('STRIPE_SECRET_KEY is required')
       }
       return new StripePaymentProvider(stripeKey, options.webhookSecret)
+
+    case 'paystack': {
+      const paystackSecret = process.env.PAYSTACK_SECRET_KEY
+      if (!paystackSecret) {
+        throw new Error('PAYSTACK_SECRET_KEY is required')
+      }
+      return new PaystackPaymentProvider(paystackSecret)
+    }
 
     case 'paypal': {
       const paypalClientId = process.env.PAYPAL_CLIENT_ID
@@ -121,14 +129,14 @@ export function getPaymentProvider(
  * Get default payment provider from environment
  */
 export function getDefaultPaymentProvider(): IPaymentProvider {
-  const provider = (process.env.PAYMENT_PROVIDER as PaymentProvider) || 'stripe'
+  const provider = (process.env.PAYMENT_PROVIDER as PaymentProvider) || 'paystack'
   return getPaymentProvider(provider)
 }
 
 // Export types and providers
 export * from './types'
 export { StripePaymentProvider } from './stripe-provider'
-export { PayPalPaymentProvider } from './paypal-provider'
+export { PayPalPaymentProvider } from './paypal-provider'\nexport { PaystackPaymentProvider } from './paystack-provider'
 export { BinancePayProvider } from './binance-provider'
 export { BinancePersonalProvider } from './binance-personal-provider'
 export { ManualPaymentProvider } from './manual-provider'
