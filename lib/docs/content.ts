@@ -12,7 +12,7 @@ function toSlug(relativePath: string) {
 }
 
 function safeDocsPath(slug: string) {
-  const candidate = path.resolve(DOCS_ROOT, \`\${slug}.md\`);
+  const candidate = path.resolve(DOCS_ROOT, slug + ".md");
   if (candidate !== DOCS_ROOT && !candidate.startsWith(DOCS_ROOT + path.sep)) return null;
   return candidate;
 }
@@ -84,8 +84,8 @@ export function docsLink(href: string, locale: string, currentSlug = "") {
   const base = currentSlug ? path.posix.dirname(currentSlug) : "";
   const normalized = path.posix.normalize(path.posix.join("docs", base, filePart));
   if (!normalized.startsWith("docs/")) {
-    return \`https://github.com/godanke/godan-SaaS-platform/blob/main/\${normalized}\`;
+    return "https://github.com/godanke/godan-SaaS-platform/blob/main/" + normalized;
   }
   const slug = toSlug(normalized.slice("docs/".length));
-  return \`/\${locale}/docs/\${slug}\${hash ? \`#\${hash}\` : ""}\`;
+  return "/" + locale + "/docs/" + slug + (hash ? "#" + hash : "");
 }
