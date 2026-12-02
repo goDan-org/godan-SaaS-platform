@@ -74,7 +74,7 @@ export async function isReadyToAcceptPayments(
   }
   if (
     provider === 'paypal' &&
-    (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_CLIENT_SECRET)
+    (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_CLIENT_SECRET || !process.env.PAYPAL_WEBHOOK_ID)
   ) {
     return { ready: false, reason: 'not_connected' }
   }
