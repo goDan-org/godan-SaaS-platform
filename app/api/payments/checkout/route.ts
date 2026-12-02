@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
       amountMajor = Number(plan.price)
       currency = plan.currency || 'usd'
       itemName = plan.plan_name
-      providerSlug = plan.payment_provider || 'stripe'
+      providerSlug = plan.payment_provider || 'paystack'
       providerPriceId = plan.provider_price_id || ''
     } else {
       const { data: product, error } = await supabase
@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
       amountMajor = charge.amount
       currency = product.currency || 'usd'
       itemName = product.name
-      providerSlug = product.payment_provider || 'stripe'
+      providerSlug = product.payment_provider || 'paystack'
       providerPriceId = product.provider_price_id || ''
       feeBearer = charge.feeBearer
       schoolPercentageSnapshot = charge.schoolPercentage
