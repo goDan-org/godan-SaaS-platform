@@ -684,6 +684,7 @@ export async function POST(req: NextRequest) {
           transactionId: reference,
           userId: user.id,
           tenantId,
+          email: user.email ?? '',
           itemName,
           ...(planId ? { planId: planId.toString() } : {}),
           ...(productId ? { productId: productId.toString() } : {}),
