@@ -829,7 +829,7 @@ export async function getEnabledPaymentProviders(): Promise<{ success: boolean; 
     if (paystackEnabled && process.env.PAYSTACK_SECRET_KEY) providers.push('paystack')
 
     // PayPal remains available for international checkout and recurring plans.
-    if (flags.get('paypal_enabled') === true && process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET) {
+    if (flags.get('paypal_enabled') === true && process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && process.env.PAYPAL_WEBHOOK_ID) {
       providers.push('paypal')
     }
 
