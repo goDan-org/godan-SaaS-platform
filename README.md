@@ -131,6 +131,7 @@ Security is especially important in a multi-tenant application.
 - Keep real credentials in your deployment platform's secret manager or GitHub Actions secrets—not in source files, commits, logs, screenshots, or public issues.
 - Use separate credentials for local development, previews, and production.
 - Report suspected vulnerabilities privately using the instructions in [SECURITY.md](SECURITY.md); do not publish exploit details in an issue.
+- Maintainers should complete the [GitHub security settings checklist](docs/GITHUB_SECURITY_SETUP.md) before inviting outside contributors.
 
 See [SECURITY.md](SECURITY.md) for the reporting process and scope.
 
