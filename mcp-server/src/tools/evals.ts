@@ -875,6 +875,56 @@ export type RunComparison = {
   deltas: CaseDelta[];
 };
 
+export function redactRunComparisonCaseNames(cmp: RunComparison): RunComparison {
+  const caseNames = new Set([
+    ...cmp.regressions.map(({ case_name }) => case_name),
+    ...cmp.fixes.map(({ case_name }) => case_name),
+    ...cmp.unchanged.map(({ case_name }) => case_name),
+    ...cmp.only_in_a,
+    ...cmp.only_in_b,
+    ...cmp.errored.map(({ case_name }) => case_name),
+    ...cmp.deltas.map(({ case_name }) => case_name),
+  ]);
+  const caseReferences = new Map(
+    [...caseNames]
+      .sort()
+      .map((caseName, index) => [caseName, `Case ${index + 1}`] as const),
+  );
+  const caseReference = (caseName: string) => {
+    const reference = caseReferences.get(caseName);
+    if (!reference) {
+      throw new Error("Missing case reference in run comparison");
+    }
+    return reference;
+  };
+
+  return {
+    ...cmp,
+    regressions: cmp.regressions.map((entry) => ({
+      ...entry,
+      case_name: caseReference(entry.case_name),
+    })),
+    fixes: cmp.fixes.map((entry) => ({
+      ...entry,
+      case_name: caseReference(entry.case_name),
+    })),
+    unchanged: cmp.unchanged.map((entry) => ({
+      ...entry,
+      case_name: caseReference(entry.case_name),
+    })),
+    only_in_a: cmp.only_in_a.map(caseReference),
+    only_in_b: cmp.only_in_b.map(caseReference),
+    errored: cmp.errored.map((entry) => ({
+      ...entry,
+      case_name: caseReference(entry.case_name),
+    })),
+    deltas: cmp.deltas.map((entry) => ({
+      ...entry,
+      case_name: caseReference(entry.case_name),
+    })),
+  };
+}
+
 function sideOf(b: RunBundle): CompareSide {
   const v = b.run.ai_config_versions;
   const one = Array.isArray(v) ? v[0] : v;
@@ -1526,7 +1576,8 @@ export function registerEvalTools(server: LmsServer) {
           results: (Array.isArray(res.body.results) ? res.body.results : []) as ResultRow[],
         });
         const cmp = compareRuns(bundle(run_a, ra), bundle(run_b, rb));
-        return ok({ ...cmp }, formatCompareReport(cmp));
+        const safeCmp = redactRunComparisonCaseNames(cmp);
+        return ok({ ...safeCmp }, formatCompareReport(safeCmp));
       })
   );
 
