@@ -1,4 +1,4 @@
-# goDan Platform
+# goDan Platform Open-source
 
 **An open-source, multi-tenant learning platform for schools, academies, and independent educators.** Each school can operate its own branded learning environment while sharing one application deployment. Learners can enroll in courses, study lessons, complete assessments, track progress, and earn certificates.
 
