@@ -1,0 +1,44 @@
+name: Netlify compatibility build
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "packages/**"
+      - "next.config.ts"
+      - "netlify.toml"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches:
+      - "fix/netlify-nextjs-deployment"
+  workflow_dispatch:
+
+jobs:
+  netlify-build:
+    name: Build with Netlify's Next.js adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NETLIFY: "true"
+      NEXT_PUBLIC_SUPABASE_URL: "https://godan-ci-placeholder.supabase.co"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY: "sb_publishable_ci_placeholder"
+      NEXT_PUBLIC_PLATFORM_DOMAIN: "godan.co.ke"
+      NEXT_PUBLIC_APP_URL: "https://godan.co.ke"
+      NEXT_PUBLIC_APP_NAME: "GODAN"
+      NEXT_PUBLIC_AUTH_GOOGLE_ENABLED: "false"
+      NEXT_PUBLIC_ANALYTICS_DISABLED: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: "--max-old-space-size=8192"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Netlify build and adapter packaging
+        run: npx --yes netlify-cli build

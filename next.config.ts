@@ -21,11 +21,22 @@ function supabaseImagePatterns(): NonNullable<NonNullable<NextConfig['images']>[
   }
 }
 
+// Netlify's Next.js adapter creates its own serverless output. The
+// standalone output and the broad docs trace are only for the Docker runner;
+// enabling them on Netlify needlessly adds every Markdown file to the server
+// handler bundle and works against Netlify's per-function size limit.
+const isNetlifyBuild = process.env.NETLIFY === 'true';
+
 const nextConfig: NextConfig = {
-  output: 'standalone',
-  // Markdown is loaded from docs/ at render time. Include it in standalone
-  // output so the documentation routes also work in container deployments.
-  outputFileTracingIncludes: { '/*': ['./docs/**/*.md'] },
+  ...(isNetlifyBuild
+    ? {}
+    : {
+        output: 'standalone' as const,
+        // The Docker runner reads documentation files from disk at runtime.
+        // On Netlify the docs routes are statically generated during the build,
+        // so including every Markdown file in every server trace is unnecessary.
+        outputFileTracingIncludes: { '/*': ['./docs/**/*.md'] },
+      }),
   // Version-skew protection (#679). Rolling deploys leave browsers holding the
   // previous build's JS; without an id they keep talking to the new server and
   // a Server Action id that no longer exists 500s (LMS-FRONT-82). With one, the
