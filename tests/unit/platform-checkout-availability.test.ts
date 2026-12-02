@@ -64,7 +64,7 @@ describe('evaluatePlatformCheckoutAvailability', () => {
         : 'provider_not_ready'
     expect(
       evaluatePlatformCheckoutAvailability({
-        provider: 'stripe',
+        provider: 'paypal',
         interval: 'monthly',
         price: null,
         runtime: { ...runtime, ...override },
@@ -73,7 +73,7 @@ describe('evaluatePlatformCheckoutAvailability', () => {
   })
 
   it('separates missing price, interval mismatch, and currency mismatch', () => {
-    expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'monthly', price: null, runtime }).reason).toBe('missing_price')
+    expect(evaluatePlatformCheckoutAvailability({ provider: 'paypal', interval: 'monthly', price: null, runtime }).reason).toBe('missing_price')
     expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'yearly', price: price(), runtime }).reason).toBe('interval_mismatch')
     expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'monthly', price: price({ currency: 'eur' }), runtime }).reason).toBe('currency_mismatch')
   })
@@ -136,20 +136,20 @@ describe('plan purchasability uses executable methods', () => {
     const [summary] = summarizePlanPurchasability(
       [plan],
       [
-        planPrice({ paymentProvider: 'stripe' }),
-        planPrice({ priceId: 'row-2', paymentProvider: 'lemonsqueezy', providerPriceId: 'variant-1' }),
+        planPrice({ paymentProvider: 'paypal' }),
+        planPrice({ priceId: 'row-2', paymentProvider: 'paystack', providerPriceId: null }),
       ],
       {
         providerStatuses: {
-          stripe: runtime,
-          lemonsqueezy: { ...runtime, enabled: false },
+          paypal: runtime,
+          paystack: runtime,
         },
       },
     )
 
     expect(summary.isPurchasable).toBe(true)
-    expect(summary.automatedProviders.map((provider) => provider.provider)).toEqual(['stripe'])
-    expect(summary.providerDiagnostics.find((item) => item.provider === 'lemonsqueezy')?.unavailable[0].reason).toBe('disabled')
+    expect(summary.automatedProviders.map((provider) => provider.provider)).toEqual(['paypal'])
+    expect(summary.providerDiagnostics.find((item) => item.provider === 'paystack')?.unavailable[0].reason).toBe('capability')
   })
 })
 
