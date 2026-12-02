@@ -2,7 +2,7 @@
 
 **Open-source, multi-tenant LMS for creators and schools.** Every school gets its own subdomain (`school.platform.com`), its own branding, and its own students. Educators build courses and sell them; students enroll, learn, take exams, and earn verifiable certificates.
 
-[![CI](https://github.com/guillermoscript/lms-front/actions/workflows/ci.yml/badge.svg)](https://github.com/guillermoscript/lms-front/actions/workflows/ci.yml)
+[![CI](https://github.com/godanke/lms-front/actions/workflows/ci.yml/badge.svg)](https://github.com/godanke/lms-front/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
@@ -38,7 +38,7 @@ Self-host it, fork it for your own school, or use it as a reference for multi-te
 
 1. **Clone and install**
    ```bash
-   git clone https://github.com/guillermoscript/lms-front.git
+   git clone https://github.com/godanke/lms-front.git
    cd lms-front
    npm install
    ```
@@ -117,8 +117,8 @@ More in [`docs/`](docs/) — deployment, i18n, gamification, community spaces, t
 Contributions are welcome — bug reports, translations, docs fixes, new payment providers, features.
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and what reviewers look for
-- Browse [`good first issue`](https://github.com/guillermoscript/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/guillermoscript/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
-- Questions and ideas: [Discussions](https://github.com/guillermoscript/lms-front/discussions)
+- Browse [`good first issue`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- Questions and ideas: [Discussions](https://github.com/godanke/lms-front/discussions)
 - Found a vulnerability? [`SECURITY.md`](SECURITY.md) — please report it privately
 - By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md)
 
