@@ -81,7 +81,7 @@ describe('product creation validation', () => {
         mode: 'paid',
         price: 99,
         currency: 'usd',
-        paymentProvider: 'manual',
+        paymentProvider: 'paystack',
       },
       postRegistrationSteps: [
         {
