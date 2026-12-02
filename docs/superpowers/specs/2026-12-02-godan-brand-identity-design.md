@@ -2,9 +2,10 @@
 
 ## Status
 
-Design approved in conversation on 2026-12-02. This spec covers only the first
-workstream: platform identity and production-domain references. Full
-localization and Kenya-focused SEO will have separate specs.
+Design sections were approved on 2026-12-02. The requested Eastern Africa scope
+revision is incorporated and awaits confirmation. This spec covers only the
+first workstream: platform identity and production-domain references. Full
+localization and Eastern Africa-focused SEO will have separate specs.
 
 ## Goal
 
@@ -72,8 +73,8 @@ user will supply the approved logo before asset implementation.
 - Adding or translating locales. The approved future locale set is English,
   Spanish, Swahili, Arabic, French, and Simplified Chinese; full UI
   localization and Arabic RTL support require a separate spec.
-- Kenya keyword/content strategy, sitemap and robots implementation, or
-  guarantees about search ranking. Those belong to the separate SEO spec.
+- Eastern Africa keyword/content strategy, sitemap and robots implementation,
+  or guarantees about search ranking. Those belong to the separate SEO spec.
 - DNS, certificate, hosting, or tenant-subdomain changes. These are deployment
   operations; this change only updates repository configuration and documents
   the required production base URL.
@@ -130,8 +131,10 @@ No schema migration or new dependency is expected.
    built-in materials, implement Arabic RTL, and add catalog parity and
    directionality checks. Tenant-authored course and page content remains
    untouched.
-2. **Kenya-focused SEO:** Prioritize independent course creators and education
-   providers, present verified goDan capabilities evenly, and implement
-   localized metadata/content, canonical and hreflang coverage, structured
-   data, sitemap/robots behavior, and indexing safeguards for private routes.
+2. **Eastern Africa-focused SEO:** Target the geographic Eastern Africa region
+   using the UN M49 regional classification (rather than limiting scope to EAC
+   members). Prioritize independent course creators and education providers,
+   present verified goDan capabilities evenly, and implement localized
+   metadata/content, canonical and hreflang coverage, structured data,
+   sitemap/robots behavior, and indexing safeguards for private routes.
    Ranking outcomes cannot be guaranteed.
