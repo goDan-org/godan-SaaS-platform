@@ -130,7 +130,9 @@ export function getPaymentProvider(
  * Get default payment provider from environment
  */
 export function getDefaultPaymentProvider(): IPaymentProvider {
-  const provider = (process.env.PAYMENT_PROVIDER as PaymentProvider) || 'paystack'
+  // Legacy environment values (Stripe/crypto/manual) must never re-enable a retired rail.
+  const configured = process.env.PAYMENT_PROVIDER
+  const provider: PaymentProvider = configured === 'paypal' ? 'paypal' : 'paystack'
   return getPaymentProvider(provider)
 }
 
