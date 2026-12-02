@@ -1,0 +1,61 @@
+{
+  "name": "lms-mcp-server",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "LMS MCP server (mcp-use + MCP Apps): course management tools, widgets, resources, prompts",
+  "author": "",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "server",
+    "starter",
+    "tools",
+    "resources",
+    "prompts",
+    "uiresource",
+    "ui",
+    "react",
+    "widgets",
+    "mcp-ui",
+    "apps-sdk"
+  ],
+  "main": "index.ts",
+  "scripts": {
+    "build": "mcp-use build",
+    "dev": "mcp-use dev",
+    "start": "mcp-use start",
+    "deploy": "mcp-use deploy",
+    "typecheck": "mcp-use typecheck",
+    "check:connection": "tsx scripts/check-connection.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.85",
+    "@openai/apps-sdk-ui": "^0.2.2",
+    "@supabase/supabase-js": "^2.112.0",
+    "ai": "^7.0.129",
+    "mcp-use": "2.7.3",
+    "nanoid": "^6.0.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0",
+    "react-router": "^7.13.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "tailwindcss": "^4.3.3",
+    "ts-fsrs": "^5.4.1",
+    "unified": "^11.0.5",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@lms/core": "file:../packages/core",
+    "@mcp-use/client": "^2.4.2",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "tsx": "^4.23.5",
+    "typescript": "^5.9.3"
+  }
+}
