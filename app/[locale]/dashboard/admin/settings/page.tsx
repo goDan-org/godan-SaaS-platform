@@ -188,7 +188,9 @@ export default async function SettingsPage({
                 </CardHeader>
                 <CardContent>
                   <PaymentSettingsForm
-                    settings={settings.payment || {}}\n                    paystackConfigured={Boolean(process.env.PAYSTACK_SECRET_KEY)}\n                    paypalConfigured={Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)}
+                    settings={settings.payment || {}}
+                    paystackConfigured={Boolean(process.env.PAYSTACK_SECRET_KEY)}
+                    paypalConfigured={Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)}
                     connect={{
                       accountId: stripeAccountId,
                       chargesEnabled: connectStatus.chargesEnabled,
