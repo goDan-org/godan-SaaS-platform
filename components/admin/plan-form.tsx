@@ -157,7 +157,7 @@ export function PlanForm({ mode, initialData, courses, enabledProviders = [] }: 
           </SelectContent>
         </Select>
         <p className="text-sm text-muted-foreground">
-          {t(`methodHint.${formData.paymentProvider}`)}
+          {formData.paymentProvider === 'paystack' ? 'Paystack checkout; plan access periods are managed by GODAN and renewals are one-time payments.' : t('methodHint.paypal')}
         </p>
       </div>
 
