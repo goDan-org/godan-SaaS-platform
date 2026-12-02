@@ -1,0 +1,12 @@
+{
+  "name": "bigint-buffer",
+  "version": "1.1.6-godan.0",
+  "private": true,
+  "description": "Pure JavaScript BigInt and Buffer conversion used to avoid unsafe native bindings",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "buffer": "^6.0.3"
+  }
+}
