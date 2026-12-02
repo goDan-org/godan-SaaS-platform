@@ -38,7 +38,7 @@ export default async function DocumentationPage({
           rehypePlugins={[rehypeSlug]}
           components={{
             a: ({ href, children, ...props }) => {
-              const destination = href ? docsLink(href, locale) : undefined;
+              const destination = href ? docsLink(href, locale, doc.slug) : undefined;
               return <a href={destination} {...props}>{children}</a>;
             },
             pre: ({ children, ...props }) => <pre {...props} className="overflow-x-auto">{children}</pre>,
