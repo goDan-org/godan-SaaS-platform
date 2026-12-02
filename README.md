@@ -1,127 +1,143 @@
 # goDan Platform
 
-**Open-source, multi-tenant goDan for creators and schools.** Every school gets its own subdomain (`school.platform.com`), its own branding, and its own students. Educators build courses and sell them; students enroll, learn, take exams, and earn verifiable certificates.
+**An open-source, multi-tenant learning platform for schools, academies, and independent educators.** Each school can operate its own branded learning environment while sharing one application deployment. Learners can enroll in courses, study lessons, complete assessments, track progress, and earn certificates.
 
-[![CI](https://github.com/godanke/goDan-front/actions/workflows/ci.yml/badge.svg)](https://github.com/godanke/goDan-front/actions/workflows/ci.yml)
+[![CI](https://github.com/godanke/godan-SaaS-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/godanke/godan-SaaS-platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
+[![Contributions welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Live instance:** [preciopana.com](https://preciopana.com) · **Setup:** [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) · **Contribute:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+**Repository:** [github.com/godanke/godan-SaaS-platform](https://github.com/godanke/godan-SaaS-platform) · **Setup:** [Getting Started](docs/GETTING_STARTED.md) · **Contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Security:** [SECURITY.md](SECURITY.md)
 
-**Stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + Auth + RLS) · Shadcn UI (base-mira) · Tailwind CSS v4 · Stripe Connect · next-intl (en/es)
+## What it includes
 
-## What's in it
+| Area | Capabilities |
+|---|---|
+| **Multi-tenancy** | School subdomains, tenant branding, tenant-scoped roles, and PostgreSQL Row Level Security (RLS) for data isolation |
+| **Learning** | Courses, lessons, exercises, checkpoints, exams, progress tracking, and spaced repetition |
+| **Assessment** | AI-assisted grading, exam workflows, and learner progress tools |
+| **Certificates** | Certificate generation and public verification |
+| **Billing and payments** | School plans, feature gating, billing flows, and payment-provider integrations; availability depends on provider configuration |
+| **AI tools** | AI tutor features and an optional MCP server in `mcp-server/` |
+| **Engagement** | XP, levels, streaks, achievements, challenges, and leaderboards |
+| **Creator tools** | Landing-page generation and a drag-and-drop page builder |
+| **Internationalization** | English and Spanish interfaces |
 
-| | |
-|--|--|
-| **Multi-tenancy** | Subdomain-per-school, tenant theming, per-tenant roles — one deployment, many schools. Isolation is enforced in Postgres with Row Level Security, not in application code. |
-| **Courses** | Block-editor lessons with rich MDX components, exercises, checkpoints, exams with AI-assisted grading, progress tracking, FSRS spaced repetition. |
-| **Payments** | Stripe Connect (platform fee + revenue split), PayPal, Lemon Squeezy, Solana, Binance, and manual/offline receipts for markets where cards fail. Provider-agnostic contract — adding one is a single module. |
-| **Monetization** | One-off products, subscriptions, plan-based feature gating, payouts, invoices, revenue dashboard. Separate platform billing for schools paying you. |
-| **AI tutor** | An MCP server (`mcp-server/`) exposing the goDan as tools + interactive widgets: drill practice, weak-topic remediation, exam readiness, ask-a-teacher. Works from any MCP client, auth'd via Supabase OAuth 2.1 with RLS intact. |
-| **Engagement** | XP, levels, streaks, achievements, challenges, weekly leagues, coin store, certificates with public verification, community spaces with polls and moderation. |
-| **Creator tools** | AI landing-page generation, drag-and-drop page builder, guided onboarding, guided tours. |
-| **i18n** | Full English + Spanish across the app, built for LATAM and English-speaking markets. |
+## Technology
 
-Self-host it, fork it for your own school, or use it as a reference for multi-tenant Supabase + Next.js patterns. MIT licensed.
+- Next.js 16, React 19, and TypeScript
+- Supabase: PostgreSQL, Auth, Storage, and Row Level Security
+- Tailwind CSS and shadcn/ui
+- next-intl
+- Vitest and Playwright
+- Optional MCP server
 
-## Prerequisites
+## Requirements
 
-- Node.js 20+
-- Docker (required for local Supabase)
+- Node.js 24
+- npm (use the npm version compatible with the committed lockfile)
+- Docker Desktop or Docker Engine
 - [Supabase CLI](https://supabase.com/docs/guides/cli)
-- Stripe CLI _(optional — only for testing webhooks locally)_
 
-## Quick Start
+## Run locally
 
-1. **Clone and install**
-   ```bash
-   git clone https://github.com/godanke/goDan-front.git
-   cd goDan-front
-   npm install
-   ```
+### 1. Clone the repository and install dependencies
 
-2. **Configure environment**
-   ```bash
-   cp .env.example .env.local
-   ```
-   For local Supabase, set these four. Run `supabase status` (after step 3) and copy its **Publishable** and **Secret** keys — they are local-only dev keys, the same on every machine:
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY=<Publishable key from `supabase status`>
-   SUPABASE_SERVICE_ROLE_KEY=<Secret key from `supabase status`>
-   NEXT_PUBLIC_PLATFORM_DOMAIN=lvh.me:3000
-   ```
+```bash
+git clone https://github.com/godanke/godan-SaaS-platform.git
+cd godan-SaaS-platform
+npm ci
+```
 
-3. **Start local Supabase** _(requires Docker)_
-   ```bash
-   supabase start
-   npm run db:reset   # applies all migrations + seeds tenants, users, courses, products
-   ```
+### 2. Start local Supabase
 
-4. **Run the dev server**
-   ```bash
-   npm run dev
-   ```
+Docker must be running.
 
-5. **Open the app at `http://lvh.me:3000` — not `localhost`**
+```bash
+supabase start
+supabase status
+```
 
-   Tenant resolution reads the subdomain; `lvh.me` resolves `*.lvh.me` to `127.0.0.1`. On `localhost` no tenant resolves and authenticated pages bounce to `/join-school`.
+### 3. Configure your local environment
 
-   - `http://lvh.me:3000` — Default School (free plan)
-   - `http://code-academy.lvh.me:3000` — Code Academy Pro (enterprise plan)
+Copy the example file:
 
-6. **Log in** with a seeded account (all passwords `password123`), on the subdomain matching its tenant:
+```bash
+cp .env.example .env.local
+```
 
-   | Email | Tenant | Role |
-   |--|--|--|
-   | `student@e2etest.com` | Default School (`lvh.me:3000`) | student |
-   | `owner@e2etest.com` | Default School (`lvh.me:3000`) | admin + super admin |
-   | `creator@codeacademy.com` | Code Academy (`code-academy.lvh.me:3000`) | admin |
-   | `alice@student.com` | Code Academy (`code-academy.lvh.me:3000`) | student |
+Set the required local Supabase values in `.env.local`. Get the local URL and keys from `supabase status`:
 
-   Local-dev credentials only — seeded by `npm run db:reset`.
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY=<local publishable key>
+SUPABASE_SERVICE_ROLE_KEY=<local secret key>
+NEXT_PUBLIC_PLATFORM_DOMAIN=lvh.me:3000
+NEXT_PUBLIC_APP_URL=http://lvh.me:3000
+```
 
-**Full walkthrough — seed contents, migrations, tests, optional services, troubleshooting: [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md).**
+The publishable key is intended for client-side use. The Supabase secret/service-role key bypasses RLS and must remain server-side. Never place it in a `NEXT_PUBLIC_*` variable, commit it, or share it in an issue or pull request.
 
-## npm Scripts
+### 4. Apply local migrations and seed data
 
-| Script | Command |
-|--------|---------|
-| `npm run dev` | Start dev server |
-| `npm run build` | Production build (TypeScript + lint) |
+```bash
+npm run db:reset
+```
+
+This resets the **local Docker database**, applies migrations, and loads local development seed data. It is destructive to that local database. Never point this command at a production or shared hosted database.
+
+### 5. Start the app
+
+```bash
+npm run dev
+```
+
+Open **http://lvh.me:3000** rather than `localhost:3000`. Tenant routing uses subdomains, and `lvh.me` resolves to your local machine.
+
+The local seed includes demo accounts and passwords for development/testing only. They are not production credentials; never reuse them on a deployed instance. See [Getting Started](docs/GETTING_STARTED.md) for the full walkthrough and seeded tenant details.
+
+## Useful commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
 | `npm run lint` | Run ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run test:unit` | Vitest unit tests |
-| `npm test` | Playwright E2E tests (dev server must already be running) |
-| `npm run db:reset` | Reset local DB (migrations + seed) |
-| `npm run db:push` | Push migrations to cloud Supabase |
-| `npm run db:types` | Regenerate `lib/database.types.ts` |
+| `npm run typecheck` | Run TypeScript checks |
+| `npm run test:unit` | Run unit tests |
+| `npm test` | Run Playwright end-to-end tests |
+| `npm run db:reset` | Reset the local Supabase database, apply migrations, and seed local data |
+| `npm run db:types` | Regenerate Supabase TypeScript database types |
 | `npm run mcp:build` | Build the MCP server sub-project |
 
 ## Documentation
 
-- [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) — **full local setup guide: env, seed data, migrations, tests, troubleshooting**
-- [`CLAUDE.md`](CLAUDE.md) — architecture reference for AI agents and developers
-- [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) — complete DB schema
-- [`docs/AUTH.md`](docs/AUTH.md) — authentication flows
-- [`docs/MONETIZATION.md`](docs/MONETIZATION.md) — billing and payments
-- [`docs/MCP_SETUP.md`](docs/MCP_SETUP.md) — the MCP server and AI tutor tooling
+- [Getting Started](docs/GETTING_STARTED.md) — local setup, environment, database, tests, and troubleshooting
+- [Project overview](docs/PROJECT_OVERVIEW.md) — product and architecture overview
+- [Database schema](docs/DATABASE_SCHEMA.md) — database structure and relationships
+- [Authentication](docs/AUTH.md) — authentication flows
+- [Monetization](docs/MONETIZATION.md) — billing and payment architecture
+- [MCP setup](docs/MCP_SETUP.md) — optional MCP server and AI tooling
+- [Contributing](CONTRIBUTING.md) — development workflow and review expectations
+- [Security policy](SECURITY.md) — how to report vulnerabilities
 
-More in [`docs/`](docs/) — deployment, i18n, gamification, community spaces, the landing-page builder.
+## Security
+
+Security is especially important in a multi-tenant application.
+
+- RLS is a core data-isolation boundary. New tables and policies must be reviewed and tested for cross-tenant access.
+- Never expose Supabase service-role keys, payment credentials, encryption keys, webhook secrets, or other private values to the browser.
+- Keep real credentials in your deployment platform's secret manager or GitHub Actions secrets—not in source files, commits, logs, screenshots, or public issues.
+- Use separate credentials for local development, previews, and production.
+- Report suspected vulnerabilities privately using the instructions in [SECURITY.md](SECURITY.md); do not publish exploit details in an issue.
+
+See [SECURITY.md](SECURITY.md) for the reporting process and scope.
 
 ## Contributing
 
-Contributions are welcome — bug reports, translations, docs fixes, new payment providers, features.
-
-- Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and what reviewers look for
-- Browse [`good first issue`](https://github.com/godanke/goDan-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/goDan-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
-- Questions and ideas: [Discussions](https://github.com/godanke/goDan-front/discussions)
-- Found a vulnerability? [`SECURITY.md`](SECURITY.md) — please report it privately
-- By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md)
+Bug reports, documentation improvements, translations, tests, and code contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), follow the pull-request template, and review the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE) — free to self-host, fork, and build a business on.
+This project is licensed under the [MIT License](LICENSE).
