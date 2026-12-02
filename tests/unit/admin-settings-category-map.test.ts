@@ -47,6 +47,7 @@ describe('getAllSettingsByCategory', () => {
 
   it('keeps every other payment toggle categorized alongside it', async () => {
     state.rows = [
+      { setting_key: 'paystack_enabled', setting_value: { enabled: true } },
       { setting_key: 'stripe_enabled', setting_value: { enabled: true } },
       { setting_key: 'paypal_enabled', setting_value: { enabled: false } },
       { setting_key: 'lemonsqueezy_enabled', setting_value: { enabled: false } },
@@ -56,7 +57,7 @@ describe('getAllSettingsByCategory', () => {
     const r = await getAllSettingsByCategory()
     const paymentKeys = Object.keys(r.data?.payment ?? {})
     expect(paymentKeys.sort()).toEqual(
-      ['binance_enabled', 'lemonsqueezy_enabled', 'paypal_enabled', 'solana_enabled', 'stripe_enabled'].sort()
+      ['paystack_enabled', 'paypal_enabled', 'stripe_enabled', 'binance_enabled', 'lemonsqueezy_enabled', 'solana_enabled'].sort()
     )
   })
 })

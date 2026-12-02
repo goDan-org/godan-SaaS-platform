@@ -51,6 +51,10 @@ const TENANT = '00000000-0000-0000-0000-000000000001'
 beforeEach(() => {
   single.mockReset()
   createAdminClient.mockClear()
+  process.env.PAYSTACK_SECRET_KEY = 'sk_test_paystack'
+  process.env.PAYPAL_CLIENT_ID = 'paypal-client'
+  process.env.PAYPAL_CLIENT_SECRET = 'paypal-secret'
+  process.env.PAYPAL_WEBHOOK_ID = 'WH-TEST-1'
 })
 
 describe('evaluateConnectedAccountReadiness', () => {
@@ -105,6 +109,22 @@ describe('isReadyToAcceptPayments', () => {
       await expect(isReadyToAcceptPayments(TENANT, slug)).resolves.toEqual({ ready: true })
     }
     expect(createAdminClient).not.toHaveBeenCalled()
+  })
+
+  it('fails closed when Paystack platform credentials are missing', async () => {
+    delete process.env.PAYSTACK_SECRET_KEY
+    await expect(isReadyToAcceptPayments(TENANT, 'paystack')).resolves.toEqual({
+      ready: false,
+      reason: 'not_connected',
+    })
+  })
+
+  it('fails closed when PayPal webhook registration is missing', async () => {
+    delete process.env.PAYPAL_WEBHOOK_ID
+    await expect(isReadyToAcceptPayments(TENANT, 'paypal')).resolves.toEqual({
+      ready: false,
+      reason: 'not_connected',
+    })
   })
 
   it('reads the tenant row for a rail that requires a connected account', async () => {

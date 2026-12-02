@@ -28,7 +28,7 @@ const plan: PlatformPlanInput = {
 const planPrice = (overrides: Partial<PlatformPlanPriceInput> = {}): PlatformPlanPriceInput => ({
   priceId: 'row-1',
   planId: 'plan-pro',
-  paymentProvider: 'stripe',
+  paymentProvider: 'paypal',
   interval: 'monthly',
   providerPriceId: 'price_123',
   currency: 'usd',
@@ -39,8 +39,8 @@ const planPrice = (overrides: Partial<PlatformPlanPriceInput> = {}): PlatformPla
 
 describe('evaluatePlatformCheckoutAvailability', () => {
   it('rejects a provider whose platform capability is disabled', () => {
-    // PayPal flipped to platform-capable in #744 — solana_subs is still the
-    // rail with no in-app cancel, so it stays the capability-gate example.
+    // Paystack is not yet enabled for recurring platform billing; Solana subscriptions
+    // are also excluded because cancellation requires the payer's wallet.
     expect(
       evaluatePlatformCheckoutAvailability({ provider: 'solana_subs', interval: 'monthly', price: price(), runtime }),
     ).toMatchObject({ available: false, reason: 'capability' })
@@ -64,7 +64,7 @@ describe('evaluatePlatformCheckoutAvailability', () => {
         : 'provider_not_ready'
     expect(
       evaluatePlatformCheckoutAvailability({
-        provider: 'stripe',
+        provider: 'paypal',
         interval: 'monthly',
         price: null,
         runtime: { ...runtime, ...override },
@@ -73,8 +73,8 @@ describe('evaluatePlatformCheckoutAvailability', () => {
   })
 
   it('separates missing price, interval mismatch, and currency mismatch', () => {
-    expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'monthly', price: null, runtime }).reason).toBe('missing_price')
-    expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'yearly', price: price(), runtime }).reason).toBe('interval_mismatch')
+    expect(evaluatePlatformCheckoutAvailability({ provider: 'paypal', interval: 'monthly', price: null, runtime }).reason).toBe('missing_price')
+    expect(evaluatePlatformCheckoutAvailability({ provider: 'paypal', interval: 'yearly', price: price(), runtime }).reason).toBe('interval_mismatch')
     expect(evaluatePlatformCheckoutAvailability({ provider: 'stripe', interval: 'monthly', price: price({ currency: 'eur' }), runtime }).reason).toBe('currency_mismatch')
   })
 
@@ -136,20 +136,20 @@ describe('plan purchasability uses executable methods', () => {
     const [summary] = summarizePlanPurchasability(
       [plan],
       [
-        planPrice({ paymentProvider: 'stripe' }),
-        planPrice({ priceId: 'row-2', paymentProvider: 'lemonsqueezy', providerPriceId: 'variant-1' }),
+        planPrice({ paymentProvider: 'paypal' }),
+        planPrice({ priceId: 'row-2', paymentProvider: 'paystack', providerPriceId: null }),
       ],
       {
         providerStatuses: {
-          stripe: runtime,
-          lemonsqueezy: { ...runtime, enabled: false },
+          paypal: runtime,
+          paystack: runtime,
         },
       },
     )
 
     expect(summary.isPurchasable).toBe(true)
-    expect(summary.automatedProviders.map((provider) => provider.provider)).toEqual(['stripe'])
-    expect(summary.providerDiagnostics.find((item) => item.provider === 'lemonsqueezy')?.unavailable[0].reason).toBe('disabled')
+    expect(summary.automatedProviders.map((provider) => provider.provider)).toEqual(['paypal'])
+    expect(summary.providerDiagnostics.find((item) => item.provider === 'paystack')?.unavailable[0].reason).toBe('capability')
   })
 })
 

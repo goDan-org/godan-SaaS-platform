@@ -67,6 +67,18 @@ export async function isReadyToAcceptPayments(
   tenantId: string,
   provider: PaymentProvider
 ): Promise<PaymentReadiness> {
+  // Paystack and PayPal use platform-level credentials rather than tenant
+  // connected accounts. Fail closed when the platform has not configured them.
+  if (provider === 'paystack' && !process.env.PAYSTACK_SECRET_KEY) {
+    return { ready: false, reason: 'not_connected' }
+  }
+  if (
+    provider === 'paypal' &&
+    (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_CLIENT_SECRET || !process.env.PAYPAL_WEBHOOK_ID)
+  ) {
+    return { ready: false, reason: 'not_connected' }
+  }
+
   // Rails with no per-tenant account to onboard are always ready — and cost no
   // query to say so.
   if (!PROVIDER_CAPABILITIES[provider]?.requiresConnectedAccount) {

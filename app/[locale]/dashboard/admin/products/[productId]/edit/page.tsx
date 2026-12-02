@@ -33,20 +33,14 @@ interface ProductCourseLink {
   course_id: number
 }
 
-const supportedPaymentProviders = new Set<ProductCreationPaymentProvider>([
-  'manual',
-  'stripe',
-  'paypal',
-  'binance',
-  'binance_personal',
-])
+const supportedPaymentProviders = new Set<ProductCreationPaymentProvider>(['paystack', 'paypal'])
 
 function getSupportedPaymentProvider(value: string | null): ProductCreationPaymentProvider {
   if (value && supportedPaymentProviders.has(value as ProductCreationPaymentProvider)) {
     return value as ProductCreationPaymentProvider
   }
 
-  return 'manual'
+  return 'paystack'
 }
 
 export default async function EditProductPage({ params }: PageProps) {
@@ -200,7 +194,6 @@ export default async function EditProductPage({ params }: PageProps) {
           courses={courses || []}
           initialInput={initialInput}
           enabledProviders={enabledProviders}
-          stripeConnected={Boolean(tenant?.stripe_account_id)}
         />
 
         <div className="mt-8">

@@ -70,7 +70,10 @@ export class PaystackPaymentProvider implements IPaymentProvider {
     requiresConnectedAccount: false,
   }
 
-  constructor(private readonly secretKey: string) {
+  constructor(
+    private readonly secretKey: string,
+    private readonly webhookSecret: string = secretKey,
+  ) {
     if (!secretKey) throw new Error('PAYSTACK_SECRET_KEY is required')
   }
 
@@ -189,10 +192,37 @@ export class PaystackPaymentProvider implements IPaymentProvider {
   }
 
   async verifyWebhook(rawBody: string, headers: Record<string, string>): Promise<boolean> {
-    const signature = Object.entries(headers).find(([key]) => ['x-paystack-signature', 'paystack-signature'].includes(key.toLowerCase()))?.[1]
-    if (!signature) return false
+    const header = (name: string) =>
+      Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]
+
+    // Current signing-secret format: HMAC of timestamp + '.' + exact raw body.
+    const modernSignature = header('paystack-signature')
+    if (modernSignature) {
+      let timestamp: number | null = null
+      const signatures: string[] = []
+      for (const part of modernSignature.split(',')) {
+        const [key, ...rest] = part.trim().split('=')
+        const value = rest.join('=').trim()
+        if (key === 't' && /^\d+$/.test(value)) timestamp = Number(value)
+        if (key === 'v1') {
+          const separator = value.indexOf(':')
+          if (separator > 0) signatures.push(value.slice(separator + 1))
+        }
+      }
+      const now = Math.floor(Date.now() / 1000)
+      if (timestamp === null || Math.abs(now - timestamp) > 300 || signatures.length === 0) return false
+      const expected = createHmac('sha512', this.webhookSecret)
+        .update(String(timestamp) + '.')
+        .update(rawBody)
+        .digest('hex')
+      return signatures.some((signature) => safeEqualHex(signature, expected))
+    }
+
+    // Legacy X-Paystack-Signature uses the API secret over the exact raw body.
+    const legacySignature = header('x-paystack-signature')
+    if (!legacySignature) return false
     const expected = createHmac('sha512', this.secretKey).update(rawBody).digest('hex')
-    return safeEqualHex(signature, expected)
+    return safeEqualHex(legacySignature, expected)
   }
 
   async normalizeWebhookEvent(rawBody: string): Promise<NormalizedBillingEvent | null> {
@@ -213,6 +243,18 @@ export class PaystackPaymentProvider implements IPaymentProvider {
     if (!data) return null
     const reference = data.metadata?.godan_reference || data.reference
     if (event.event === 'charge.success') {
+      if (!data.reference || typeof data.amount !== 'number' || !data.currency) {
+        throw new Error('Paystack charge.success is missing its reference, amount or currency.')
+      }
+      // Never fulfill from a webhook alone: verify the transaction directly
+      // with Paystack and reject mismatched amounts/currencies before dispatch.
+      const verified = await this.verifyTransaction(data.reference)
+      if (
+        verified.amount !== data.amount ||
+        verified.currency.toUpperCase() !== data.currency.toUpperCase()
+      ) {
+        throw new Error('Paystack transaction verification did not match the webhook amount and currency.')
+      }
       return {
         type: 'payment.succeeded',
         providerEventId: String(data.id ?? data.reference ?? ''),

@@ -23,7 +23,7 @@ interface ProductFormData {
   name: string
   description: string
   price: number
-  currency: 'usd' | 'eur'
+  currency: 'usd' | 'eur' | 'kes' | 'ngn' | 'ghs' | 'zar'
   image?: string
   courseIds: number[]
   paymentProvider?: PaymentProvider
@@ -129,7 +129,7 @@ export async function createProduct(formData: ProductFormData): Promise<ActionRe
     // Resolve provider by capability from the static map. Do NOT instantiate the
     // provider yet — provider constructors (e.g. Lemon Squeezy) throw on missing
     // env, and only the createsCatalog branch actually needs a live client.
-    const providerType = formData.paymentProvider || 'stripe'
+    const providerType = formData.paymentProvider || 'paystack'
     const caps = PROVIDER_CAPABILITIES[providerType]
     const adminClient = createAdminClient()
 
@@ -301,7 +301,7 @@ export async function updateProduct(
     }
 
     // Get payment provider (provider is immutable post-create)
-    const providerType = existingProduct.payment_provider as PaymentProvider || 'stripe'
+    const providerType = existingProduct.payment_provider as PaymentProvider || 'paystack'
     const caps = PROVIDER_CAPABILITIES[providerType]
 
     // Catalog-syncing providers (Stripe/PayPal) only: update the provider product
@@ -652,7 +652,7 @@ export async function saveProductCreationWizard(
     // Branch on static capabilities, never provider identity: catalog-less
     // providers (manual) keep NULL provider ids and need no live client, whose
     // constructor may require env credentials.
-    const providerType: PaymentProvider = input.pricing.paymentProvider || 'manual'
+    const providerType: PaymentProvider = input.pricing.paymentProvider || 'paystack'
     const caps = PROVIDER_CAPABILITIES[providerType]
 
     // Don't PUBLISH a paid offering on a rail that cannot be paid (#606). Only

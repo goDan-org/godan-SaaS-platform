@@ -307,8 +307,8 @@ export const PROVIDER_CAPABILITIES: Record<PaymentProvider, ProviderCapabilities
     supportsNativeSubscriptions: true,
     emitsRenewalWebhooks: true,
     supportsHostedCheckout: false,
-    supportsPlatformBillingCheckout: true,  // Checkout Sessions on the platform account (not Connect)
-    supportsPlatformFeePayNow: true, // one-off Checkout Session (mode: payment), #929
+    supportsPlatformBillingCheckout: false, // retired for new GODAN checkouts  // Checkout Sessions on the platform account (not Connect)
+    supportsPlatformFeePayNow: false, // retired for new GODAN fee payments // one-off Checkout Session (mode: payment), #929
     supportsRefunds: true,
     isMerchantOfRecord: false,
     selfManagedPeriod: false,
@@ -325,8 +325,8 @@ export const PROVIDER_CAPABILITIES: Record<PaymentProvider, ProviderCapabilities
     supportsNativeSubscriptions: false, // recurring lifecycle is intentionally not advertised until authorization persistence is implemented
     emitsRenewalWebhooks: false,
     supportsHostedCheckout: true,
-    supportsPlatformBillingCheckout: true,
-    supportsPlatformFeePayNow: true,
+    supportsPlatformBillingCheckout: false,
+    supportsPlatformFeePayNow: false,
     supportsRefunds: true,
     isMerchantOfRecord: false,
     selfManagedPeriod: true,

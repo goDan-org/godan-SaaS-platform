@@ -42,7 +42,7 @@ export const READINESS_MESSAGE: Record<PaymentReadinessReason, string> = {
 /** Admin-facing copy for the publish path — says what to do, and where. */
 export const READINESS_ADMIN_MESSAGE: Record<PaymentReadinessReason, string> = {
   not_connected:
-    'Connect your Stripe account in Settings → Payments before publishing a paid Stripe offering.',
+    'Configure the selected payment provider in Settings → Payments before publishing this paid offering.',
   onboarding_incomplete:
-    'Finish your Stripe setup in Settings → Payments before publishing a paid Stripe offering — Stripe will not accept card payments until onboarding is complete.',
+    'Finish configuring the selected payment provider before publishing this paid offering.',
 }

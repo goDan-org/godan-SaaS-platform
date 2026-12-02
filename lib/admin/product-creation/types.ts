@@ -14,8 +14,8 @@ export type ProductCreationMode = 'create' | 'edit'
 export type CourseSourceMode = 'new' | 'existing'
 export type PricingMode = 'free' | 'paid'
 export type SaveIntent = 'draft' | 'publish'
-export type ProductCreationPaymentProvider = Extract<PaymentProvider, 'manual' | 'stripe' | 'paypal' | 'binance' | 'binance_personal'>
-export type ProductCreationCurrency = 'usd' | 'eur'
+export type ProductCreationPaymentProvider = Extract<PaymentProvider, 'paypal' | 'paystack'>
+export type ProductCreationCurrency = 'usd' | 'eur' | 'kes' | 'ngn' | 'ghs' | 'zar'
 
 export interface ProductCreationCourseInput {
   sourceMode: CourseSourceMode
