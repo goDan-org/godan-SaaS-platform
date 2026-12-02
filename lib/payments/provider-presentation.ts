@@ -20,7 +20,7 @@ import { PROVIDER_CAPABILITIES, type PaymentProvider } from './types'
 /** Providers an admin can switch on in Settings → Payments. */
 export type ConfigurableProvider = Extract<
   PaymentProvider,
-  'stripe' | 'paypal' | 'lemonsqueezy' | 'binance' | 'binance_personal' | 'solana' | 'manual'
+  'paypal' | 'paystack'
 >
 
 /**
