@@ -2,7 +2,7 @@ import { getUserRole } from '@/lib/supabase/get-user-role'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { AdminBreadcrumb } from '@/components/admin/admin-breadcrumb'
-import { getAllSettingsByCategory, getSolanaWallet, getBinancePersonalStatus } from '@/app/actions/admin/settings'
+import { getAllSettingsByCategory } from '@/app/actions/admin/settings'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import GeneralSettingsForm from '@/components/admin/general-settings-form'
@@ -10,7 +10,6 @@ import EmailSettingsForm from '@/components/admin/email-settings-form'
 import PaymentSettingsForm from '@/components/admin/payment-settings-form'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentTenantId, getCurrentUserId } from '@/lib/supabase/tenant'
-import { syncConnectAccountStatus } from '@/lib/stripe-connect'
 import EnrollmentSettingsForm from '@/components/admin/enrollment-settings-form'
 import { ToursToggle } from '@/components/shared/tours-toggle'
 import { DeleteAccountCard } from '@/components/shared/delete-account-card'
@@ -57,34 +56,15 @@ export default async function SettingsPage({
 
   const settings = result.data
 
-  // Fetch the tenant's Solana receiving wallet (non-blocking — empty if unset)
-  const solanaWallet = await getSolanaWallet().catch(() => null)
-  const solanaWalletAddress = solanaWallet?.data?.wallet_address || ''
-
-  // Binance Pay (personal account) status — Pay ID + whether credentials are
-  // stored. Secrets are never fetched (#482).
-  const binancePersonal = await getBinancePersonalStatus().catch(() => null)
-
-  // Stripe Connect status for the payment tab card (#434)
+  // Tenant identity and country are used by General Settings; no payment-provider
+  // account onboarding is fetched here because the active rails use platform keys.
   const tenantId = await getCurrentTenantId()
   const { data: tenant } = await createAdminClient()
     .from('tenants')
-    .select('name, stripe_account_id, stripe_charges_enabled, stripe_payouts_enabled, stripe_details_submitted, country')
+    .select('name, country')
     .eq('id', tenantId)
     .single()
-  const stripeAccountId = tenant?.stripe_account_id ?? null
   const tenantName = tenant?.name ?? null
-  let connectStatus = {
-    chargesEnabled: tenant?.stripe_charges_enabled ?? false,
-    payoutsEnabled: tenant?.stripe_payouts_enabled ?? false,
-    detailsSubmitted: tenant?.stripe_details_submitted ?? false,
-  }
-  // While Express onboarding is incomplete, pull live status from Stripe so
-  // the card is fresh right after the admin returns from the hosted flow
-  // (webhook lag / local dev without webhooks). Falls back to DB state (#439).
-  if (stripeAccountId && !connectStatus.chargesEnabled) {
-    connectStatus = (await syncConnectAccountStatus(tenantId, stripeAccountId)) ?? connectStatus
-  }
 
   // Whether the platform mailer can send at all — read-only, from env presence
   // (#676). Rendered on the server so the API key never reaches the client.
@@ -191,17 +171,6 @@ export default async function SettingsPage({
                     settings={settings.payment || {}}
                     paystackConfigured={Boolean(process.env.PAYSTACK_SECRET_KEY)}
                     paypalConfigured={Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)}
-                    connect={{
-                      accountId: stripeAccountId,
-                      chargesEnabled: connectStatus.chargesEnabled,
-                      payoutsEnabled: connectStatus.payoutsEnabled,
-                      detailsSubmitted: connectStatus.detailsSubmitted,
-                    }}
-                    solanaWalletAddress={solanaWalletAddress}
-                    binancePersonal={{
-                      payId: binancePersonal?.payId ?? null,
-                      hasCredentials: binancePersonal?.hasCredentials ?? false,
-                    }}
                   />
                 </CardContent>
               </Card>
