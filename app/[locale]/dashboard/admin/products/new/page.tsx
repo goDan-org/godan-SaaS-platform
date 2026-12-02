@@ -74,7 +74,6 @@ export default async function NewProductPage() {
           categories={categories || []}
           courses={courses || []}
           enabledProviders={enabledProviders}
-          stripeConnected={Boolean(tenant?.stripe_account_id)}
         />
 
       </main>
