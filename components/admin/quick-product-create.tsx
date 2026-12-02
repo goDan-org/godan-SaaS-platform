@@ -80,7 +80,7 @@ export function QuickProductCreate({ limitInfo, className }: QuickProductCreateP
                 mode: 'paid',
                 price: priceValue,
                 currency: 'usd',
-                paymentProvider: 'manual',
+                paymentProvider: 'paystack',
               },
         postRegistrationSteps: [],
       })
