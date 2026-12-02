@@ -48,7 +48,7 @@ export function getPaymentProvider(
       if (!paystackSecret) {
         throw new Error('PAYSTACK_SECRET_KEY is required')
       }
-      return new PaystackPaymentProvider(paystackSecret)
+      return new PaystackPaymentProvider(paystackSecret, process.env.PAYSTACK_WEBHOOK_SECRET || paystackSecret)
     }
 
     case 'paypal': {
