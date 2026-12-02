@@ -39,30 +39,31 @@ interface PlanFormProps {
   mode: 'create' | 'edit'
   initialData?: Plan
   courses: CourseOption[]
-  /** Providers the admin enabled in Settings → Payment. `manual` is always available. */
+  /** Providers the admin enabled in Settings → Payment. */
   enabledProviders?: string[]
 }
 
 export function PlanForm({ mode, initialData, courses, enabledProviders = [] }: PlanFormProps) {
   const t = useTranslations('dashboard.admin.plans.form')
 
-  // Which providers to show: the enabled ones + manual (always) + the plan's
-  // current provider in edit mode (so an existing pick never disappears even if
-  // its toggle was later turned off).
+  // Only the two supported online rails are offered. Preserve an existing
+  // provider value in edit mode only when it is one of the supported rails.
   const visibleProviders = new Set<string>([
-    'manual',
-    ...enabledProviders,
-    ...(initialData?.payment_provider ? [initialData.payment_provider] : []),
+    ...enabledProviders.filter((provider) => provider === 'paystack' || provider === 'paypal'),
+    ...(initialData?.payment_provider === 'paystack' || initialData?.payment_provider === 'paypal'
+      ? [initialData.payment_provider]
+      : []),
   ])
-  const defaultProvider = (initialData?.payment_provider
-    || (enabledProviders.includes('stripe') ? 'stripe' : 'manual')) as PaymentProvider
+  const defaultProvider = (initialData?.payment_provider === 'paypal'
+    ? 'paypal'
+    : enabledProviders.includes('paystack') ? 'paystack' : 'paypal') as PaymentProvider
 
   const [formData, setFormData] = useState({
     plan_name: initialData?.plan_name || '',
     description: initialData?.description || '',
     price: initialData?.price || 0,
     duration_in_days: initialData?.duration_in_days || 30,
-    currency: (initialData?.currency || 'usd') as 'usd' | 'eur',
+    currency: (initialData?.currency || 'kes') as 'usd' | 'eur' | 'kes' | 'ngn' | 'ghs' | 'zar',
     features: initialData?.features || '',
     paymentProvider: defaultProvider,
     providerPriceId: initialData?.provider_price_id || '',
@@ -151,14 +152,8 @@ export function PlanForm({ mode, initialData, courses, enabledProviders = [] }: 
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="manual">{t('methodManual')}</SelectItem>
-            {visibleProviders.has('stripe') && <SelectItem value="stripe">{t('methodStripe')}</SelectItem>}
+            {visibleProviders.has('paystack') && <SelectItem value="paystack">Paystack</SelectItem>}
             {visibleProviders.has('paypal') && <SelectItem value="paypal">{t('methodPaypal')}</SelectItem>}
-            {visibleProviders.has('lemonsqueezy') && <SelectItem value="lemonsqueezy">{t('methodLemonsqueezy')}</SelectItem>}
-            {visibleProviders.has('binance') && <SelectItem value="binance">{t('methodBinance')}</SelectItem>}
-            {visibleProviders.has('binance_personal') && <SelectItem value="binance_personal">{t('methodBinancePersonal')}</SelectItem>}
-            {visibleProviders.has('solana') && <SelectItem value="solana">{t('methodSolana')}</SelectItem>}
-            {visibleProviders.has('solana_subs') && <SelectItem value="solana_subs">{t('methodSolanaSubs')}</SelectItem>}
           </SelectContent>
         </Select>
         <p className="text-sm text-muted-foreground">
