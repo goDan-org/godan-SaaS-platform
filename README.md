@@ -1,8 +1,8 @@
-# LMS Platform
+# goDan Platform
 
-**Open-source, multi-tenant LMS for creators and schools.** Every school gets its own subdomain (`school.platform.com`), its own branding, and its own students. Educators build courses and sell them; students enroll, learn, take exams, and earn verifiable certificates.
+**Open-source, multi-tenant goDan for creators and schools.** Every school gets its own subdomain (`school.platform.com`), its own branding, and its own students. Educators build courses and sell them; students enroll, learn, take exams, and earn verifiable certificates.
 
-[![CI](https://github.com/godanke/lms-front/actions/workflows/ci.yml/badge.svg)](https://github.com/godanke/lms-front/actions/workflows/ci.yml)
+[![CI](https://github.com/godanke/goDan-front/actions/workflows/ci.yml/badge.svg)](https://github.com/godanke/goDan-front/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
@@ -20,7 +20,7 @@
 | **Courses** | Block-editor lessons with rich MDX components, exercises, checkpoints, exams with AI-assisted grading, progress tracking, FSRS spaced repetition. |
 | **Payments** | Stripe Connect (platform fee + revenue split), PayPal, Lemon Squeezy, Solana, Binance, and manual/offline receipts for markets where cards fail. Provider-agnostic contract — adding one is a single module. |
 | **Monetization** | One-off products, subscriptions, plan-based feature gating, payouts, invoices, revenue dashboard. Separate platform billing for schools paying you. |
-| **AI tutor** | An MCP server (`mcp-server/`) exposing the LMS as tools + interactive widgets: drill practice, weak-topic remediation, exam readiness, ask-a-teacher. Works from any MCP client, auth'd via Supabase OAuth 2.1 with RLS intact. |
+| **AI tutor** | An MCP server (`mcp-server/`) exposing the goDan as tools + interactive widgets: drill practice, weak-topic remediation, exam readiness, ask-a-teacher. Works from any MCP client, auth'd via Supabase OAuth 2.1 with RLS intact. |
 | **Engagement** | XP, levels, streaks, achievements, challenges, weekly leagues, coin store, certificates with public verification, community spaces with polls and moderation. |
 | **Creator tools** | AI landing-page generation, drag-and-drop page builder, guided onboarding, guided tours. |
 | **i18n** | Full English + Spanish across the app, built for LATAM and English-speaking markets. |
@@ -38,8 +38,8 @@ Self-host it, fork it for your own school, or use it as a reference for multi-te
 
 1. **Clone and install**
    ```bash
-   git clone https://github.com/godanke/lms-front.git
-   cd lms-front
+   git clone https://github.com/godanke/goDan-front.git
+   cd goDan-front
    npm install
    ```
 
@@ -117,8 +117,8 @@ More in [`docs/`](docs/) — deployment, i18n, gamification, community spaces, t
 Contributions are welcome — bug reports, translations, docs fixes, new payment providers, features.
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and what reviewers look for
-- Browse [`good first issue`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
-- Questions and ideas: [Discussions](https://github.com/godanke/lms-front/discussions)
+- Browse [`good first issue`](https://github.com/godanke/goDan-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/goDan-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- Questions and ideas: [Discussions](https://github.com/godanke/goDan-front/discussions)
 - Found a vulnerability? [`SECURITY.md`](SECURITY.md) — please report it privately
 - By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md)
 
