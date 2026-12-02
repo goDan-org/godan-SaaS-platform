@@ -35,6 +35,7 @@ beforeEach(() => {
   process.env.PAYSTACK_SECRET_KEY = 'sk_test_paystack'
   process.env.PAYPAL_CLIENT_ID = 'paypal-client'
   process.env.PAYPAL_CLIENT_SECRET = 'paypal-secret'
+  process.env.PAYPAL_WEBHOOK_ID = 'WH-TEST-1'
 })
 
 describe('getEnabledPaymentProviders — PayPal + Paystack only', () => {
