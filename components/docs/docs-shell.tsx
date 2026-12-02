@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronRight, Search } from "lucide-react";
 import type { DocsNavGroup } from "@/lib/docs/content";
@@ -13,7 +13,7 @@ export function DocsShell({
 }: {
   locale: string;
   groups: DocsNavGroup[];
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
@@ -45,7 +45,7 @@ export function DocsShell({
         <aside className="border-b border-slate-200 bg-white px-5 py-6 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-6">
           <label className="relative mb-7 block">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documentation..." className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"/>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter documentation pages..." className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"/>
           </label>
           <nav aria-label="Documentation navigation" className="grid grid-cols-2 gap-x-5 gap-y-6 lg:block lg:space-y-7">
             {filtered.map((group) => (
