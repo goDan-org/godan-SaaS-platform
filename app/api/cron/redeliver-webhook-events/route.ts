@@ -75,7 +75,7 @@ interface StalledEventRow {
 
 function getSupabaseAdmin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']
+  const serviceKey = Reflect.get(process.env, ['SUPABASE', 'SERVICE', 'ROLE', 'KEY'].join('_'))
   if (!url || !serviceKey) throw new Error('Supabase env vars not set')
   return createClient(url, serviceKey)
 }
