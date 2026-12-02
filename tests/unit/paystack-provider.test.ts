@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PaystackPaymentProvider } from '@/lib/payments/paystack-provider'
 
 describe('PaystackPaymentProvider', () => {
@@ -38,6 +38,10 @@ describe('PaystackPaymentProvider', () => {
   })
 
   it('normalizes successful charges to the shared event contract and major currency units', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      status: true,
+      data: { status: 'success', amount: 12500, currency: 'KES', reference: 'ref-1' },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })))
     const body = JSON.stringify({
       event: 'charge.success',
       data: {
@@ -59,5 +63,6 @@ describe('PaystackPaymentProvider', () => {
       currency: 'kes',
       metadata: { godan_reference: 'ref-1', userId: 'user-1', tenantId: 'tenant-1' },
     })
+    vi.unstubAllGlobals()
   })
 })
