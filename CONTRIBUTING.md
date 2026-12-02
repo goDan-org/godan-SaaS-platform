@@ -4,7 +4,7 @@ Thanks for considering a contribution. This is a real, running product, so the b
 
 ## Ways to help
 
-- **Good first issues** — [`good first issue`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/lms-front/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- **Good first issues** — [`good first issue`](https://github.com/godanke/godan-SaaS-platform/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/godanke/godan-SaaS-platform/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
 - **Bugs** — open an issue with the tenant, role, and steps to reproduce
 - **Translations** — `messages/en.json` and `messages/es.json`; new locales welcome
 - **Docs** — anything in `docs/` that was wrong or missing when you set up
@@ -21,7 +21,7 @@ supabase start && npm run db:reset
 npm run dev                        # open http://lvh.me:3000 — NOT localhost
 ```
 
-Seeded logins (all `password123`, local dev only) are listed in the [README](README.md#quick-start).
+Seeded logins (all `password123`, local dev only) are listed in the [README](README.md#run-locally).
 
 ## Workflow
 
@@ -67,4 +67,4 @@ Do not open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md).
 
 ## Questions
 
-Open a [Discussion](https://github.com/godanke/lms-front/discussions) or comment on the issue you want to pick up.
+Open a [Discussion](https://github.com/godanke/godan-SaaS-platform/discussions) or comment on the issue you want to pick up.
