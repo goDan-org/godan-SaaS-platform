@@ -6,7 +6,8 @@ import {
   type ProviderCapabilities,
 } from '@/lib/payments/types'
 import { StripePaymentProvider } from '@/lib/payments/stripe-provider'
-import { PayPalPaymentProvider } from '@/lib/payments/paypal-provider'\nimport { PaystackPaymentProvider } from '@/lib/payments/paystack-provider'
+import { PayPalPaymentProvider } from '@/lib/payments/paypal-provider'
+import { PaystackPaymentProvider } from '@/lib/payments/paystack-provider'
 import { LemonSqueezyProvider } from '@/lib/payments/lemonsqueezy-provider'
 import { SolanaProvider } from '@/lib/payments/solana-provider'
 import { SolanaSubscriptionsProvider } from '@/lib/payments/solana-subscriptions-provider'
@@ -39,7 +40,8 @@ import { BinancePersonalProvider } from '@/lib/payments/binance-personal-provide
 // capability actually has the method is the point of the last test here.
 const INSTANCES: IPaymentProvider[] = [
   new StripePaymentProvider('sk_test_dummy'),
-  new PayPalPaymentProvider('client-id', 'client-secret'),\n  new PaystackPaymentProvider('sk_test_paystack'),
+  new PayPalPaymentProvider('client-id', 'client-secret'),
+  new PaystackPaymentProvider('sk_test_paystack'),
   new LemonSqueezyProvider('api-key', 'store-id', 'webhook-secret'),
   new SolanaProvider('https://rpc.example.invalid'),
   new SolanaSubscriptionsProvider(),
