@@ -68,7 +68,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 function getSupabaseAdmin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const serviceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']
   if (!url || !serviceKey) throw new Error('Supabase env vars not set')
   return createClient(url, serviceKey)
 }

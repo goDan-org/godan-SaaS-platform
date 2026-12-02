@@ -134,7 +134,7 @@ export function createPageAgent(input: CreatePageAgentInput) {
             tools,
             toolApproval: edit.toolApproval,
             // Signs approval requests so a client cannot forge an approval for a destructive call.
-            experimental_toolApprovalSecret: process.env.TOOL_APPROVAL_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY,
+            experimental_toolApprovalSecret: process.env.TOOL_APPROVAL_SECRET || process.env['SUPABASE_SERVICE_ROLE_KEY'],
             providerOptions: pageAgentProviderOptions(),
             experimental_telemetry: { functionId: 'page-architect' },
             stopWhen: stepCountIs(PAGE_AGENT_MAX_STEPS),
