@@ -60,7 +60,7 @@ import {
 } from '@/lib/billing/sales-block-error'
 
 // Providers whose checkout this route owns. Stripe + manual have their own paths.
-const HANDLED: PaymentProvider[] = ['lemonsqueezy', 'solana', 'solana_subs', 'paypal', 'binance', 'binance_personal']
+const HANDLED: PaymentProvider[] = ['paystack', 'lemonsqueezy', 'solana', 'solana_subs', 'paypal', 'binance', 'binance_personal']
 
 function getSolanaNetworkLabel(): 'devnet' | 'testnet' | 'mainnet' | 'solana' {
   const configured = process.env.SOLANA_NETWORK?.toLowerCase() ?? ''
