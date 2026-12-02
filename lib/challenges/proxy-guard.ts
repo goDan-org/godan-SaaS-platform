@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { isChallengesEnabled } from '@/lib/challenges/settings'
 
 /** Mirrors the token shape in `public-page.ts`. */
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{6,128}$/
@@ -44,27 +43,20 @@ export function clearChallengeLookupCache() {
 export async function challengeLinkResolves(
   token: string,
   tenantId: string,
-  supabaseUrl: string,
-  serviceKey: string,
+  appOrigin: string,
 ): Promise<boolean> {
   const key = `${tenantId}:${token}`
   const cached = lookupCache.get(key)
   if (cached && cached.expiresAt > Date.now()) return cached.ok
 
-  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, Accept: 'application/json' }
-  const get = async (path: string) => {
-    const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, { headers, signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) })
-    if (!res.ok) throw new Error(`lookup failed: HTTP ${res.status}`)
-    return (await res.json()) as Array<Record<string, unknown>>
-  }
   try {
-    const [links, settings] = await Promise.all([
-      get(`challenge_links?token=eq.${encodeURIComponent(token)}&select=tenant_id,active&limit=1`),
-      get(`tenant_settings?tenant_id=eq.${tenantId}&setting_key=eq.challenges_enabled&select=setting_value&limit=1`),
-    ])
-    const link = links[0]
-    const ok =
-      !!link && link.active === true && link.tenant_id === tenantId && isChallengesEnabled(settings[0]?.setting_value)
+    const url = new URL('/api/internal/challenge-link-check', appOrigin)
+    url.searchParams.set('token', token)
+    url.searchParams.set('tenantId', tenantId)
+    const res = await fetch(url, { signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS), cache: 'no-store' })
+    if (!res.ok) throw new Error(`challenge lookup failed: HTTP ${res.status}`)
+    const result = (await res.json()) as { resolves?: unknown }
+    const ok = result.resolves === true
     if (lookupCache.size > 2000) lookupCache.clear()
     lookupCache.set(key, { ok, expiresAt: Date.now() + LOOKUP_TTL_MS })
     return ok
@@ -88,12 +80,11 @@ export async function guardChallengePath(opts: {
   tenantId: string
   locales: readonly string[]
   defaultLocale: string
-  supabaseUrl: string
-  serviceKey: string
+  appOrigin: string
 }): Promise<NextResponse | null> {
   const parsed = classifyChallengePath(opts.pathname)
   if (!parsed) return null
-  if (parsed.kind === 'token' && (await challengeLinkResolves(parsed.token, opts.tenantId, opts.supabaseUrl, opts.serviceKey))) {
+  if (parsed.kind === 'token' && (await challengeLinkResolves(parsed.token, opts.tenantId, opts.appOrigin))) {
     return null
   }
   const first = opts.pathname.split('/')[1]

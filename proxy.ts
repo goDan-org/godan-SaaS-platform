@@ -10,27 +10,6 @@ import { createServerClient } from '@supabase/ssr'
 import { locales, defaultLocale } from './i18n'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!
-
-async function checkSuperAdmin(userId: string): Promise<boolean> {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/super_admins?user_id=eq.${userId}&select=user_id&limit=1`,
-      {
-        headers: {
-          apikey: SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-          Accept: 'application/json',
-        },
-      }
-    )
-    if (!res.ok) return false
-    const rows = await res.json()
-    return Array.isArray(rows) && rows.length > 0
-  } catch {
-    return false
-  }
-}
 
 const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001'
 
@@ -334,8 +313,7 @@ export default async function proxy(request: NextRequest) {
     tenantId,
     locales,
     defaultLocale,
-    supabaseUrl: SUPABASE_URL,
-    serviceKey: SUPABASE_SERVICE_ROLE_KEY,
+    appOrigin: publicRedirectUrl(request, '/').origin,
   })
   if (challengeNotFound) return challengeNotFound
 
@@ -531,15 +509,19 @@ export default async function proxy(request: NextRequest) {
 
       if (jwtTenantId !== tenantId) {
         // Step 1: Update app_metadata so the hook includes the right tenant_id
-        await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${user.id}`, {
-          method: 'PUT',
-          headers: {
-            apikey: SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ app_metadata: { tenant_id: tenantId } }),
-        })
+        const tenantContextResponse = await fetch(
+          new URL('/api/internal/proxy-tenant-context', publicRedirectUrl(request, '/').origin),
+          {
+            method: 'POST',
+            headers: {
+              cookie: request.headers.get('cookie') || '',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ tenantId }),
+            cache: 'no-store',
+          }
+        )
+        if (!tenantContextResponse.ok) throw new Error('Tenant context update was rejected')
 
         // Step 2: Refresh session so the current response cookies get a JWT
         // with the updated tenant_id. This makes RLS work on the FIRST page load
@@ -553,7 +535,10 @@ export default async function proxy(request: NextRequest) {
 
   // Super admin platform guard — /platform/* requires super_admins membership
   if (normalizedPath.startsWith('/platform')) {
-    const isSA = await checkSuperAdmin(user.id)
+    // This signed claim is minted by the private Supabase auth hook from
+    // super_admins. getUser() above has already verified this session. Platform
+    // pages/actions still perform live authorization; this is only a routing gate.
+    const isSA = cookieClaims?.sub === user.id && cookieClaims?.is_super_admin === true
     if (!isSA) {
       const loginUrl = publicRedirectUrl(request, `/${locale}/auth/login`)
       return NextResponse.redirect(loginUrl)
