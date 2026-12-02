@@ -50,10 +50,10 @@ user will supply the approved logo before asset implementation.
    subdomain resolution. Use `godan.co.ke` as the configured production base
    URL for platform-owned absolute links; do not add a new `www` redirect or
    change tenant-host behavior in this workstream.
-6. **License integrity:** Keep the MIT license terms and Guillermo Marin's
-   existing copyright notice. Add a separate `goDan` copyright notice for
-   goDan-owned contributions; do not imply that original or third-party code
-   has transferred ownership.
+6. **License transfer:** Keep the MIT license terms and replace the root
+   `LICENSE` copyright notice with `Copyright (c) 2026 goDan`, based on the
+   user's confirmation of authority over all code covered by the current
+   notice. Leave all third-party notices intact.
 7. **Preserve provenance:** Update active project materials, but leave dated
    archive reports and bundled third-party license/copyright notices intact.
 8. **SEO boundary:** Update brand-dependent titles, descriptions, icons, and
@@ -85,8 +85,9 @@ user will supply the approved logo before asset implementation.
   `enquire@godan.co.ke`, and WhatsApp `+254718789974`.
 - Update the private vulnerability-reporting contact to
   `support@godan.co.ke` and point the advisory URL at the current repository.
-- Retain the MIT license terms and the existing Guillermo Marin notice; add a
-  separate copyright line for goDan-owned contributions.
+- Retain the MIT license terms and transfer the root copyright notice from
+  Guillermo Marin to `goDan`, as confirmed by the user. Do not change
+  third-party notices.
 - Ensure platform metadata and generated absolute URLs use the configured
   production base URL. On the main platform host, production canonical/share
   URLs should resolve to `https://godan.co.ke`; tenant pages must continue to
@@ -125,9 +126,10 @@ user will supply the approved logo before asset implementation.
 5. Add the provided support, enquiry, and WhatsApp contacts to the README and
    platform public footer; use localized labels in the existing English and
    Spanish catalogs.
-6. Preserve the MIT terms and Guillermo Marin notice, and add a separate
-   `Copyright (c) 2026 goDan` line for goDan-owned contributions only. Do not
-   edit license files belonging to bundled third parties.
+6. Preserve the MIT terms and replace the root notice with
+   `Copyright (c) 2026 goDan`, reflecting the user's confirmed authority for
+   the full transfer. Do not edit license files belonging to bundled third
+   parties.
 7. Trace platform-generated canonical, Open Graph, Twitter, and absolute links
    through existing SEO and URL helpers. Configure the production base URL as
    `https://godan.co.ke` without hard-coding it into individual routes.
@@ -160,8 +162,8 @@ No schema migration or new dependency is expected.
   goDan/current repository values.
 - README contact links and the platform footer use the supplied support,
   enquiry, and WhatsApp details.
-- The MIT text and Guillermo Marin notice remain intact; goDan is credited only
-  for its contributions. Bundled third-party license notices are unchanged.
+- The MIT license terms remain intact and the root copyright notice names
+  `goDan`; bundled third-party license and copyright notices are unchanged.
 - Existing tenant-host and locale routing behavior is unchanged.
 - Review logo, favicon, and icon rendering at supported sizes and in light and
   dark themes.
