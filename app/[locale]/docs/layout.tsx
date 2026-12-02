@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { getDocsNavigation } from "@/lib/docs/content";
 
@@ -12,7 +13,7 @@ export default async function DocumentationLayout({
   children,
   params,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
