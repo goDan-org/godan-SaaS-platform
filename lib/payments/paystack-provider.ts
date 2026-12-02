@@ -55,8 +55,8 @@ export class PaystackPaymentProvider implements IPaymentProvider {
     supportsNativeSubscriptions: false,
     emitsRenewalWebhooks: false,
     supportsHostedCheckout: true,
-    supportsPlatformBillingCheckout: true,
-    supportsPlatformFeePayNow: true,
+    supportsPlatformBillingCheckout: false, // school subscription billing stays on PayPal until recurring Paystack support is wired end-to-end
+    supportsPlatformFeePayNow: false, // fee-pay-now needs its own verified settlement path
     supportsRefunds: true,
     isMerchantOfRecord: false,
     selfManagedPeriod: true,
@@ -140,10 +140,7 @@ export class PaystackPaymentProvider implements IPaymentProvider {
   async archivePrice(_priceId: string): Promise<void> {}
   
   async createCheckoutSession(params: CreateCheckoutParams): Promise<CheckoutSession> {
-    if (params.mode === 'subscription') {
-      throw new Error('Recurring Paystack subscriptions are not enabled in this migration phase. Use PayPal for recurring plans.')
-    }
-    const email = params.metadata?.email
+    // Plan purchases use a one-time charge and GODAN-managed access period in this first phase.\n    // PayPal remains the rail for automatic recurring subscriptions until Paystack\n    // authorization-code persistence and renewal lifecycle handling are complete.\n    const email = params.metadata?.email
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new Error('A valid customer email is required to initialize a Paystack checkout.')
     }
