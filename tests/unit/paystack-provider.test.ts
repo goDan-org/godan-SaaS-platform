@@ -20,6 +20,23 @@ describe('PaystackPaymentProvider', () => {
     await expect(provider.verifyWebhook(body + ' ', { 'x-paystack-signature': signature })).resolves.toBe(false)
   })
 
+  it('verifies the timestamped Paystack-Signature signing-secret format', async () => {
+    const webhookSecret = 'whsec_test_signing_secret'
+    const modernProvider = new PaystackPaymentProvider(secret, webhookSecret)
+    const body = JSON.stringify({ event: 'charge.success', data: { id: 456 } })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = createHmac('sha512', webhookSecret)
+      .update(String(timestamp) + '.')
+      .update(body)
+      .digest('hex')
+    await expect(modernProvider.verifyWebhook(body, {
+      'Paystack-Signature': 't=' + timestamp + ',v1=whk_test:' + signature,
+    })).resolves.toBe(true)
+    await expect(modernProvider.verifyWebhook(body, {
+      'Paystack-Signature': 't=' + (timestamp - 301) + ',v1=whk_test:' + signature,
+    })).resolves.toBe(false)
+  })
+
   it('normalizes successful charges to the shared event contract and major currency units', async () => {
     const body = JSON.stringify({
       event: 'charge.success',
