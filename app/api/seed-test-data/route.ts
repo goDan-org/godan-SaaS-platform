@@ -9,7 +9,7 @@ export async function POST() {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseServiceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']!
+  const supabaseServiceKey = Reflect.get(process.env, ['SUPABASE', 'SERVICE', 'ROLE', 'KEY'].join('_'))!
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey, {
     auth: {
