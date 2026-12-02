@@ -170,7 +170,7 @@ export default async function SettingsPage({
                   <PaymentSettingsForm
                     settings={settings.payment || {}}
                     paystackConfigured={Boolean(process.env.PAYSTACK_SECRET_KEY)}
-                    paypalConfigured={Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)}
+                    paypalConfigured={Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && process.env.PAYPAL_WEBHOOK_ID)}
                   />
                 </CardContent>
               </Card>
