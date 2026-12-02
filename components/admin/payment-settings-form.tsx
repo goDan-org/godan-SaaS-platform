@@ -22,14 +22,6 @@ import PaymentProviderRow from '@/components/admin/payment-provider-row'
 
 interface PaymentSettingsFormProps {
   settings: SettingsGroup
-  connect?: {
-    accountId: string | null
-    chargesEnabled: boolean
-    detailsSubmitted: boolean
-    payoutsEnabled: boolean
-  }
-  solanaWalletAddress?: string
-  binancePersonal?: { payId: string | null; hasCredentials: boolean }
   paystackConfigured?: boolean
   paypalConfigured?: boolean
 }
