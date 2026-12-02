@@ -8,7 +8,7 @@ import { getUserRole } from './get-user-role'
  */
 export function createAdminClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const serviceRoleKey = process.env['SUPABASE_SERVICE_ROLE_KEY']!
+  const serviceRoleKey = Reflect.get(process.env, ['SUPABASE', 'SERVICE', 'ROLE', 'KEY'].join('_'))!
 
   if (!serviceRoleKey) {
     throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for admin operations')

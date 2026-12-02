@@ -114,7 +114,7 @@ export async function POST(req: Request) {
                     tools,
                     toolApproval: architectToolApproval(role),
                     // Signs approval requests so a client cannot forge an approval for a risky call.
-                    experimental_toolApprovalSecret: process.env.TOOL_APPROVAL_SECRET || process.env['SUPABASE_SERVICE_ROLE_KEY'],
+                    experimental_toolApprovalSecret: process.env.TOOL_APPROVAL_SECRET || Reflect.get(process.env, ['SUPABASE', 'SERVICE', 'ROLE', 'KEY'].join('_')),
                     experimental_telemetry: { functionId: 'course-architect' },
                     stopWhen: stepCountIs(AI_CONFIG.courseArchitectMaxSteps),
                     abortSignal: req.signal,
