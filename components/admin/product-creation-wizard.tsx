@@ -345,7 +345,7 @@ export function ProductCreationWizard({
         mode: 'paid',
         price: current.pricing.price || 0,
         currency: current.pricing.currency || 'usd',
-        paymentProvider: current.pricing.paymentProvider || 'manual',
+        paymentProvider: current.pricing.paymentProvider || 'paystack',
         ...patch,
       },
     }))
@@ -680,7 +680,8 @@ export function ProductCreationWizard({
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="usd">{tProductForm('currencyUsd')}</SelectItem>
-                        <SelectItem value="eur">{tProductForm('currencyEur')}</SelectItem>\n                        <SelectItem value="kes">KES</SelectItem>
+                        <SelectItem value="eur">{tProductForm('currencyEur')}</SelectItem>
+                        <SelectItem value="kes">KES</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
