@@ -56,9 +56,25 @@ Next.js server handler exceeds the platform's 250 MB function limit.
   of `.next/standalone` traces during a build configured to select Netlify
   output needs investigation (whether output selection was ignored, or the
   trace directory was otherwise generated).
-- The exact final handler contents and size, and why standalone traces exist,
-  remain unknown. No dependency or route should be removed based on the trace
-  report alone.
+- The original deploy did not expose the handler contents or measured size.
+  The local adapter measurement and mitigation are recorded below. No
+  dependency or route should be removed based on the `.next` trace report alone.
+
+### Local adapter reproduction and implementation
+
+- An offline `netlify build` on Node 24.22.3 (Netlify Build 37.10.1,
+  Next.js Runtime 5.16.10) generated the same
+  `___netlify-server-handler`. The ZIP was 175,706,769 bytes and its
+  uncompressed contents were 286,508,215 bytes; `docs/` accounted for 137.4
+  MB. The supplied deploy used Netlify Build 37.9.0 and the same runtime.
+- Netlify builds now exclude documentation media from server traces and copy
+  the assets to `.next/static/docs`; relative doc links map to those CDN paths.
+  The rebuilt function is 151,830,651 uncompressed bytes, and 230 media files
+  totaling 134.7 MB are published as static assets.
+- CI checks the generated handler's uncompressed ZIP size against the
+  250,000,000-byte limit. The local docs page and a linked image both served
+  successfully. A hosted deploy preview remains unverified; no production
+  deploy was run.
 
 ## Platform constraints
 

@@ -13,6 +13,8 @@ on:
       - "netlify.toml"
       - "package.json"
       - "package-lock.json"
+      - "scripts/**"
+      - "docs/**"
   push:
     branches:
       - "main"
@@ -44,3 +46,5 @@ jobs:
         run: npm ci
       - name: Run Netlify build and adapter packaging
         run: npx --yes netlify-cli build
+      - name: Enforce Netlify function size limit
+        run: node scripts/check-netlify-function-size.mjs
