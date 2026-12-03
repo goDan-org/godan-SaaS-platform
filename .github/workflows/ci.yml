@@ -226,7 +226,7 @@ jobs:
       - name: Pin lvh.me hostnames
         run: echo "127.0.0.1 lvh.me default.lvh.me code-academy.lvh.me qa-binance-personal.lvh.me qa-manual-sale.lvh.me" | sudo tee -a /etc/hosts
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.115.0
       - name: Start local Supabase (migrations + seed)
