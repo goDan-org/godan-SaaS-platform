@@ -8,12 +8,14 @@ on:
       - "lib/**"
       - "packages/**"
       - "next.config.ts"
+      - "proxy.ts"
+      - "i18n.ts"
       - "netlify.toml"
       - "package.json"
       - "package-lock.json"
   push:
     branches:
-      - "fix/netlify-nextjs-deployment"
+      - "main"
   workflow_dispatch:
 
 jobs:
