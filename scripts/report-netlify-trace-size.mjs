@@ -19,7 +19,7 @@ async function walk(dir) {
   }
 }
 
-await walk(path.join(root, '.next'));
+await walk(nextDir);
 if (traces.length === 0) {
   console.error('No Next.js .nft.json trace files found.');
   process.exit(1);
@@ -60,14 +60,14 @@ const largestFiles = [...files].sort((a, b) => b[1] - a[1]).slice(0, 35);
 const largestPackages = [...packageBytes].sort((a, b) => b[1] - a[1]).slice(0, 30);
 
 console.log('\n=== GODAN / NETLIFY OUTPUT-TRACE SIZE AUDIT ===');
-console.log(`Trace files: ${traces.length}`);
+console.log(`Next.js server trace files: ${traces.length}`);
 console.log(`Unique traced files: ${files.size}`);
-console.log(`Total traced file size (deduplicated): ${format([...files.values()].reduce((a, b) => a + b, 0))}`);
+console.log(`Total Next.js server trace size (diagnostic only): ${format([...files.values()].reduce((a, b) => a + b, 0))}`);
 console.log('\n--- Largest traced packages ---');
 for (const [name, size] of largestPackages) console.log(`${format(size).padStart(10)}  ${name}`);
 console.log('\n--- Largest individual traced files ---');
 for (const [file, size] of largestFiles) console.log(`${format(size).padStart(10)}  ${path.relative(root, file)}`);
-console.log('\nThis is a diagnostic of Next.js traced files, not the final compressed Netlify upload size.\n');
+console.log('\nThese server traces exclude .next/standalone and are diagnostics only, not the final Netlify function size.\n');
 
 // Per-entrypoint view: the global total above is intentionally not a function
 // size estimate. This section identifies which Next.js route traces pull in
@@ -112,7 +112,7 @@ for (const trace of traces) {
 }
 
 routeReports.sort((a, b) => b.bytes - a.bytes);
-console.log('\n--- Largest individual route traces (not Netlify function sizes) ---');
+console.log('\n--- Largest individual Next.js server route traces (not Netlify function sizes) ---');
 for (const route of routeReports.slice(0, 30)) {
   console.log(`\n${format(route.bytes).padStart(10)}  ${route.trace} (${route.files} files)`);
   for (const [name, size] of route.packages) {

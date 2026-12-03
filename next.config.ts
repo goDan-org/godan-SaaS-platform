@@ -33,7 +33,13 @@ const isNetlifyBuild =
 
 const nextConfig: NextConfig = {
   ...(isNetlifyBuild
-    ? {}
+    ? {
+        // Keep documentation media on Netlify's static CDN instead of tracing
+        // it into the shared server function.
+        outputFileTracingExcludes: {
+          '/*': ['./docs/**/*.{gif,jpg,jpeg,png,webp,avif,svg,mp4,webm,mp3,wav,ogg,mov,pdf}'],
+        },
+      }
     : {
         output: 'standalone' as const,
         // The Docker runner reads documentation files from disk at runtime.

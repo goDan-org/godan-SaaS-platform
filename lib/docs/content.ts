@@ -80,9 +80,14 @@ export async function getAllDocSlugs(): Promise<string[][]> {
 export function docsLink(href: string, locale: string, currentSlug = "") {
   if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:|\/)/i.test(href)) return href;
   const [filePart, hash] = href.split("#");
-  if (!/\.md$/i.test(filePart)) return href;
   const base = currentSlug ? path.posix.dirname(currentSlug) : "";
   const normalized = path.posix.normalize(path.posix.join("docs", base, filePart));
+  if (/\.(gif|jpe?g|png|webp|avif|svg|mp4|webm|mp3|wav|ogg|mov|pdf)$/i.test(filePart)) {
+    return normalized.startsWith("docs/")
+      ? `/_next/static/${normalized}${hash ? "#" + hash : ""}`
+      : href;
+  }
+  if (!/\.md$/i.test(filePart)) return href;
   if (!normalized.startsWith("docs/")) {
     return "https://github.com/godanke/godan-SaaS-platform/blob/main/" + normalized;
   }
