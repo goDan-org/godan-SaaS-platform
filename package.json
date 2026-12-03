@@ -76,7 +76,7 @@
     "@solana/pay": "^0.2.6",
     "@solana/spl-token": "^0.4.15",
     "@solana/subscriptions": "0.4.0-rc.1",
-    "@solana/web3.js": "^1.99.0",
+    "@solana/web3.js": "^3.2.1",
     "@streamdown/cjk": "^1.0.4",
     "@streamdown/code": "^1.1.1",
     "@streamdown/math": "^1.0.3",
