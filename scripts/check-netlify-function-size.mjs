@@ -1,5 +1,6 @@
 import { open, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const functionName = '___netlify-server-handler.zip';
@@ -60,7 +61,7 @@ async function readExactly(handle, buffer, position) {
   }
 }
 
-async function inspectZip(artifact) {
+export async function inspectZip(artifact) {
   const handle = await open(artifact, 'r');
   try {
     const { size } = await handle.stat();
@@ -83,6 +84,7 @@ async function inspectZip(artifact) {
     await readExactly(handle, directory, directoryOffset);
     const packages = new Map();
     const largestFiles = [];
+    const environmentFiles = [];
     let totalBytes = 0;
     let offset = 0;
 
@@ -104,6 +106,9 @@ async function inspectZip(artifact) {
       if (filename.endsWith('/')) continue;
 
       totalBytes += uncompressedBytes;
+      if (filename.split('/').some((part) => /^\.env(?:\.|$)/i.test(part))) {
+        environmentFiles.push(filename);
+      }
       const parts = filename.split('/');
       const group = parts[0] === 'node_modules'
         ? `node_modules/${parts[1]?.startsWith('@') ? `${parts[1]}/${parts[2]}` : parts[1]}`
@@ -116,31 +121,43 @@ async function inspectZip(artifact) {
       totalBytes,
       packages: [...packages].sort((a, b) => b[1] - a[1]).slice(0, 15),
       largestFiles: largestFiles.sort((a, b) => b.bytes - a.bytes).slice(0, 15),
+      environmentFiles,
     };
   } finally {
     await handle.close();
   }
 }
 
-const { artifact: requestedArtifact, limit } = parseArguments(process.argv.slice(2));
-const artifact = requestedArtifact
-  ? path.resolve(root, requestedArtifact)
-  : await findArtifact();
-const { totalBytes, packages, largestFiles } = await inspectZip(artifact);
-const format = (bytes) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const { artifact: requestedArtifact, limit } = parseArguments(process.argv.slice(2));
+  const artifact = requestedArtifact
+    ? path.resolve(root, requestedArtifact)
+    : await findArtifact();
+  const { totalBytes, packages, largestFiles, environmentFiles } = await inspectZip(artifact);
+  const archiveBytes = (await stat(artifact)).size;
+  const format = (bytes) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
-console.log(`Netlify function artifact: ${path.relative(root, artifact)}`);
-console.log(`Uncompressed function size: ${totalBytes.toLocaleString()} bytes (${format(totalBytes)})`);
-console.log(`Netlify function limit: ${limit.toLocaleString()} bytes (${format(limit)})`);
+  console.log(`Netlify function artifact: ${path.relative(root, artifact)}`);
+  console.log(`ZIP archive size: ${archiveBytes.toLocaleString()} bytes (${format(archiveBytes)})`);
+  console.log(`Uncompressed function size: ${totalBytes.toLocaleString()} bytes (${format(totalBytes)})`);
+  console.log(`Netlify function limit (ZIP and expanded): ${limit.toLocaleString()} bytes (${format(limit)})`);
 
-if (totalBytes > limit) {
-  console.error('\nLargest package/path contributors:');
-  for (const [name, bytes] of packages) console.error(`${format(bytes).padStart(10)}  ${name}`);
-  console.error('\nLargest files:');
-  for (const file of largestFiles) {
-    console.error(`${format(file.bytes).padStart(10)}  ${file.filename}`);
+  if (archiveBytes > limit || totalBytes > limit || environmentFiles.length > 0) {
+    if (environmentFiles.length > 0) {
+      console.error('\nEnvironment files must not be included in the function archive:');
+      for (const filename of environmentFiles) console.error(`  ${filename}`);
+    }
+    if (archiveBytes > limit || totalBytes > limit) {
+      console.error('\nLargest package/path contributors:');
+      for (const [name, bytes] of packages) console.error(`${format(bytes).padStart(10)}  ${name}`);
+      console.error('\nLargest files:');
+      for (const file of largestFiles) {
+        console.error(`${format(file.bytes).padStart(10)}  ${file.filename}`);
+      }
+    }
+    process.exitCode = 1;
+  } else {
+    console.log('Netlify function size check passed; no environment files found.');
   }
-  process.exitCode = 1;
-} else {
-  console.log('Netlify function size check passed.');
 }

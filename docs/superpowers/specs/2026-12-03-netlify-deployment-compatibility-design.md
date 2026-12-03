@@ -71,10 +71,14 @@ Next.js server handler exceeds the platform's 250 MB function limit.
   the assets to `.next/static/docs`; relative doc links map to those CDN paths.
   The rebuilt function is 151,830,651 uncompressed bytes, and 230 media files
   totaling 134.7 MB are published as static assets.
-- CI checks the generated handler's uncompressed ZIP size against the
-  250,000,000-byte limit. The local docs page and a linked image both served
-  successfully. A hosted deploy preview remains unverified; no production
-  deploy was run.
+- The size gate checks both the handler ZIP and expanded contents against the
+  250,000,000-byte limit, and rejects environment files in the package. A
+  production build had included `.env.local` in the function. A Netlify
+  `onPostBuild` plugin now removes any `.env*` archive entries after framework
+  packaging and before deployment; the tracing config also excludes them.
+  Focused tests cover the archive-size and environment-file checks.
+- The local docs page and a linked image both served successfully. A hosted
+  deploy preview remains unverified; no production deploy was run.
 
 ## Platform constraints
 

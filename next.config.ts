@@ -34,10 +34,14 @@ const isNetlifyBuild =
 const nextConfig: NextConfig = {
   ...(isNetlifyBuild
     ? {
-        // Keep documentation media on Netlify's static CDN instead of tracing
-        // it into the shared server function.
+        // Keep documentation media on the CDN and local env files out of the
+        // shared server function.
         outputFileTracingExcludes: {
-          '/*': ['./docs/**/*.{gif,jpg,jpeg,png,webp,avif,svg,mp4,webm,mp3,wav,ogg,mov,pdf}'],
+          '/*': [
+            './.env*',
+            './**/.env*',
+            './docs/**/*.{gif,jpg,jpeg,png,webp,avif,svg,mp4,webm,mp3,wav,ogg,mov,pdf}',
+          ],
         },
       }
     : {

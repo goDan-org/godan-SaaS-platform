@@ -15,6 +15,8 @@ on:
       - "package-lock.json"
       - "scripts/**"
       - "docs/**"
+      - "tests/unit/docs-content.test.ts"
+      - "tests/unit/netlify-function-size.test.ts"
   push:
     branches:
       - "main"
@@ -44,7 +46,9 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Run focused Netlify packaging tests
+        run: npx vitest run tests/unit/docs-content.test.ts tests/unit/netlify-function-size.test.ts
       - name: Run Netlify build and adapter packaging
-        run: npx --yes netlify-cli build
+        run: npx --yes netlify-cli build --offline
       - name: Enforce Netlify function size limit
         run: node scripts/check-netlify-function-size.mjs
