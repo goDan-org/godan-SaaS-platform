@@ -1,0 +1,69 @@
+name: Supabase production migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Dry-run lists pending migrations. Apply executes them on the production database."
+        required: true
+        type: choice
+        options:
+          - dry-run
+          - apply
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-production-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrations:
+    name: ${{ github.event.inputs.mode == 'apply' && 'Apply reviewed migrations' || 'Preview pending migrations' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Require Supabase access token
+        shell: bash
+        run: |
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "::error::Add SUPABASE_ACCESS_TOKEN in GitHub repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Install Supabase CLI v3
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+
+      - name: Verify target and preview migration plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Target project: mhzbucghgzihboftujvs"
+          supabase migration list --remote=mhzbucghgzihboftujvs
+          supabase db push --remote=mhzbucghgzihboftujvs --dry-run
+
+      - name: Apply migrations only when explicitly selected
+        if: github.event.inputs.mode == 'apply'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No seed data is included.
+          supabase db push --remote=mhzbucghgzihboftujvs --yes
+
+      - name: Verify migration ledger after apply
+        if: github.event.inputs.mode == 'apply'
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --remote=mhzbucghgzihboftujvs
