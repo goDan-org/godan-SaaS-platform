@@ -56,7 +56,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@langfuse/otel": "^5.14.0",
-    "@langfuse/tracing": "^5.14.0",
+    "@langfuse/tracing": "^6.1.1",
     "@measured/puck": "^0.20.2",
     "@noble/curves": "^2.4.0",
     "@noble/ed25519": "^3.2.0",
