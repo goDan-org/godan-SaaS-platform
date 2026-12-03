@@ -27,10 +27,14 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
-      - name: Check out main
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Check out workflow commit without third-party actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
 
       - name: Require Supabase access token
         shell: bash
@@ -40,18 +44,19 @@ jobs:
             exit 1
           fi
 
-      - name: Install Supabase CLI v3
-        uses: supabase/setup-cli@v3
-        with:
-          version: 3.5.0
+      - name: Install and verify Supabase CLI v3
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes supabase@3.5.0 --version
 
       - name: Verify target and preview migration plan
         shell: bash
         run: |
           set -euo pipefail
           echo "Target project: mhzbucghgzihboftujvs"
-          supabase migration list --remote=mhzbucghgzihboftujvs
-          supabase db push --remote=mhzbucghgzihboftujvs --dry-run
+          npx --yes supabase@3.5.0 migration list --remote=mhzbucghgzihboftujvs
+          npx --yes supabase@3.5.0 db push --remote=mhzbucghgzihboftujvs --dry-run
 
       - name: Apply migrations only when explicitly selected
         if: github.event.inputs.mode == 'apply'
@@ -59,11 +64,11 @@ jobs:
         run: |
           set -euo pipefail
           # No seed data is included.
-          supabase db push --remote=mhzbucghgzihboftujvs --yes
+          npx --yes supabase@3.5.0 db push --remote=mhzbucghgzihboftujvs --yes
 
       - name: Verify migration ledger after apply
         if: github.event.inputs.mode == 'apply'
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration list --remote=mhzbucghgzihboftujvs
+          npx --yes supabase@3.5.0 migration list --remote=mhzbucghgzihboftujvs
