@@ -19,6 +19,14 @@ Next.js server handler exceeds the platform's 250 MB function limit.
 
 - The supplied deploy page identifies the generated `___netlify-server-handler`
   as larger than Netlify's 250 MB function limit.
+- The latest provided log is for `main@767599c`, using Netlify Build 37.9.0,
+  Next.js Runtime 5.16.10, and Node 24. It reports `packagePath: packages/core`
+  while running the build from `/opt/build/repo` and loading the repository
+  root `netlify.toml`.
+- The Next.js build and static generation completed successfully (610 pages).
+  Deployment then failed while uploading exactly one function,
+  `___netlify-server-handler`; the log does not report its measured final size,
+  only that it exceeds 250 MB.
 - The project uses Next.js 16 App Router and Netlify's auto-detected Next.js
   Runtime.
 - [`netlify.toml`](../../../netlify.toml) sets `GODAN_NETLIFY_BUILD=true`, runs
@@ -32,9 +40,25 @@ Next.js server handler exceeds the platform's 250 MB function limit.
   reports `.next` trace sizes per route. Those traces are useful for diagnosis
   but are not the final Netlify function package and cannot by themselves
   explain the handler's final size.
-- The pasted deploy information does not include the full build log or the
-  detailed trace report. The dependency responsible for the excess is not yet
-  established.
+- The deploy's trace report records 548 trace files and 9,670 unique traced
+  files totaling 521.6 MiB. It walks the entire `.next` directory and includes
+  both `.next/server` and `.next/standalone` traces; identical routes appear
+  under both trees, so this total is not a valid estimate of the single
+  Netlify function size.
+- The largest reported route traces are the documentation pages at 137.0 MiB,
+  certificate issuance at 54.9 MiB, `next-server.js` at 34.4 MiB, the Open
+  Graph route at 25.3 MiB, and a lesson page at 24.8 MiB. The top traced
+  packages include `canvas` (46.2 MiB), `@img/sharp-libvips-linux-x64`
+  (35.7 MiB), `next` (21.8 MiB), Shiki language grammars (15.2 MiB), and
+  `pdfkit` (7.5 MiB).
+- These are overlapping trace-level contributions, not evidence that each
+  listed package is in the final Netlify function. In particular, the presence
+  of `.next/standalone` traces during a build configured to select Netlify
+  output needs investigation (whether output selection was ignored, or the
+  trace directory was otherwise generated).
+- The exact final handler contents and size, and why standalone traces exist,
+  remain unknown. No dependency or route should be removed based on the trace
+  report alone.
 
 ## Platform constraints
 
@@ -73,6 +97,9 @@ show that it reduces the packaged artifact without breaking runtime loading.
   measures its size.
 - Report its size and largest contributing files/packages without printing
   environment values or secrets.
+- Determine why `.next/standalone` traces exist in the Netlify build despite
+  the target-specific output configuration, and ensure diagnostics do not
+  double-count duplicate trace trees.
 - Correlate that list with existing per-route `.next` trace reports to identify
   which imports cause the shared handler to include each large dependency.
 - If CI cannot reproduce the deploy's failure, request the complete Netlify
