@@ -108,7 +108,7 @@
     "lucide-react": "^1.57.0",
     "mailgun.js": "^14.1.0",
     "media-chrome": "^4.19.3",
-    "motion": "^13.5.1",
+    "motion": "^14.14.0",
     "nanoid": "^6.0.2",
     "next": "16.4.6",
     "next-intl": "^4.14.9",
