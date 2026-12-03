@@ -25,7 +25,11 @@ function supabaseImagePatterns(): NonNullable<NonNullable<NextConfig['images']>[
 // standalone output and the broad docs trace are only for the Docker runner;
 // enabling them on Netlify needlessly adds every Markdown file to the server
 // handler bundle and works against Netlify's per-function size limit.
-const isNetlifyBuild = process.env.NETLIFY === 'true';
+// NETLIFY is normally provided by the platform. Keep an explicit project marker as
+// a reliable fallback because this config is evaluated before the Next.js adapter
+// packages the app; a missing platform variable must never select Docker output.
+const isNetlifyBuild =
+  process.env.GODAN_NETLIFY_BUILD === 'true' || process.env.NETLIFY === 'true';
 
 const nextConfig: NextConfig = {
   ...(isNetlifyBuild
