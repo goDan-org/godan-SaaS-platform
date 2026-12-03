@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build && node scripts/report-netlify-trace-size.mjs"
+  command = "GODAN_NETLIFY_BUILD=true NETLIFY=true npm run build && node scripts/report-netlify-trace-size.mjs"
   publish = ".next"
 
 [build.environment]
