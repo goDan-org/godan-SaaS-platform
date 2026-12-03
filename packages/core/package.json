@@ -10,6 +10,6 @@
     "zod": "^4.0.0"
   },
   "dependencies": {
-    "ts-fsrs": "^5.4.1"
+    "ts-fsrs": "^6.0.1"
   }
 }
